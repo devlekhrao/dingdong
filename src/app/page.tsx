@@ -434,7 +434,7 @@ export default function DingdongHome() {
     <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-slate-950 flex text-slate-100">
       <div
         className={`${
-          activeChat ? 'hidden md:flex' : 'flex'
+          activeChat || showSettings ? 'hidden md:flex' : 'flex'
         } w-full md:w-auto h-full`}
       >
         <Sidebar

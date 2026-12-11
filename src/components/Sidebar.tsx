@@ -40,7 +40,7 @@ export default function Sidebar({
   onSignOut,
 }: SidebarProps) {
   const [search, setSearch] = useState('');
-  const [nav, setNav] = useState<'chats' | 'people' | 'groups'>('chats');
+  const [nav, setNav] = useState<'chats' | 'people' | 'groups' | 'calls'>('chats');
 
   const getChatTitle = (chat: Chat) => {
     if (chat.type === 'group') return chat.name || 'Unnamed Group';
