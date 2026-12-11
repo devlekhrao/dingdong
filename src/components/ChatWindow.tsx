@@ -13,6 +13,7 @@ import {
   Users,
   Loader2,
 } from 'lucide-react';
+import ContactProfileView from '@/components/ContactProfileView';
 
 interface ChatWindowProps {
   currentUser: Profile;
@@ -36,6 +37,7 @@ export default function ChatWindow({
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -77,7 +79,21 @@ export default function ChatWindow({
       })
       .subscribe();
 
-    return () => {
+    if (showProfile && otherUser) {
+    return (
+      <ContactProfileView
+        profile={otherUser}
+        messages={messages}
+        onBack={() => setShowProfile(false)}
+        onStartCall={(type) => {
+          setShowProfile(false);
+          onStartCall(type);
+        }}
+      />
+    );
+  }
+
+  return () => {
       supabase.removeChannel(channel);
     };
   }, [chat.id, currentUser.id]);
@@ -136,6 +152,20 @@ export default function ChatWindow({
     }
   };
 
+  if (showProfile && otherUser) {
+    return (
+      <ContactProfileView
+        profile={otherUser}
+        messages={messages}
+        onBack={() => setShowProfile(false)}
+        onStartCall={(type) => {
+          setShowProfile(false);
+          onStartCall(type);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0b141a]">
       {/* Header */}
@@ -160,8 +190,12 @@ export default function ChatWindow({
               title.charAt(0).toUpperCase()
             )}
           </div>
-          <div className="min-w-0">
-            <h2 className="font-semibold text-white truncate text-sm">
+          <button
+            type="button"
+            onClick={() => otherUser && setShowProfile(true)}
+            className="min-w-0 text-left cursor-pointer"
+          >
+            <h2 className="font-semibold text-white truncate text-sm hover:underline">
               {title}
             </h2>
             <p className="text-xs text-emerald-400 truncate">
@@ -169,7 +203,7 @@ export default function ChatWindow({
                 ? `${typingUsers.join(', ')} typing...`
                 : subtitle}
             </p>
-          </div>
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -204,7 +238,21 @@ export default function ChatWindow({
         {messages.map((msg) => {
           const isMe = msg.sender_id === currentUser.id;
           if (msg.message_type === 'system') {
-            return (
+            if (showProfile && otherUser) {
+    return (
+      <ContactProfileView
+        profile={otherUser}
+        messages={messages}
+        onBack={() => setShowProfile(false)}
+        onStartCall={(type) => {
+          setShowProfile(false);
+          onStartCall(type);
+        }}
+      />
+    );
+  }
+
+  return (
               <div key={msg.id} className="flex justify-center">
                 <span className="text-xs bg-slate-800/80 text-slate-400 px-3 py-1 rounded-full">
                   {msg.content}
@@ -213,7 +261,21 @@ export default function ChatWindow({
             );
           }
 
-          return (
+          if (showProfile && otherUser) {
+    return (
+      <ContactProfileView
+        profile={otherUser}
+        messages={messages}
+        onBack={() => setShowProfile(false)}
+        onStartCall={(type) => {
+          setShowProfile(false);
+          onStartCall(type);
+        }}
+      />
+    );
+  }
+
+  return (
             <div
               key={msg.id}
               className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}

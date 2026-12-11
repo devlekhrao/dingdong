@@ -154,7 +154,16 @@ export default function DingdongHome() {
       .from('profiles')
       .select('*')
       .order('display_name', { ascending: true });
-    if (usersData) setAllUsers(usersData as Profile[]);
+    if (usersData) {
+      const seenPhones = new Set<string>();
+      const uniqueUsers = (usersData as Profile[]).filter((u) => {
+        const key = u.phone || u.email || u.id;
+        if (seenPhones.has(key)) return false;
+        seenPhones.add(key);
+        return true;
+      });
+      setAllUsers(uniqueUsers);
+    }
 
     const { data: memberRows } = await supabase
       .from('chat_members')
@@ -186,7 +195,17 @@ export default function DingdongHome() {
       return { ...c, members };
     });
 
-    setChats(hydrated);
+    const seenDirect = new Set<string>();
+    const dedupedChats = hydrated.filter((c) => {
+      if (c.type !== 'direct') return true;
+      const other = c.members?.find((m) => m.id !== currentUser.id);
+      if (!other) return true;
+      if (seenDirect.has(other.id)) return false;
+      seenDirect.add(other.id);
+      return true;
+    });
+
+    setChats(dedupedChats);
   }, [currentUser]);
 
   useEffect(() => {

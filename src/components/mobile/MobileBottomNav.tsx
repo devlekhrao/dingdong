@@ -18,7 +18,7 @@ export default function MobileBottomNav({
 }: MobileBottomNavProps) {
   return (
     <div className="md:hidden px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 bg-transparent shrink-0">
-      <nav className="bg-[#202c33]/95 backdrop-blur-md border border-[#2a3942] rounded-2xl shadow-2xl px-1.5 py-2 flex items-center justify-around">
+      <nav className="bg-[#202c33]/95 backdrop-blur-md border border-[#2a3942] rounded-full shadow-2xl px-2 py-1.5 flex items-center justify-around">
         <button
           onClick={() => onSelectTab('chats')}
           className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium transition cursor-pointer ${

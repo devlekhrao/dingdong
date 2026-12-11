@@ -119,12 +119,14 @@ export default function SettingsView({
     <div className="flex-1 flex flex-col h-full bg-[#0b141a] text-[#e9edef] overflow-y-auto">
       {/* Top Bar */}
       <div className="px-6 py-4 bg-[#202c33] border-b border-[#222e35] flex items-center gap-3 sticky top-0 z-10">
-        <button
-          onClick={() => (section === 'main' ? onBack() : setSection('main'))}
-          className="p-2 rounded-full text-[#aebac1] hover:bg-[#2a3942] hover:text-white transition cursor-pointer"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+        {section !== 'main' && (
+          <button
+            onClick={() => setSection('main')}
+            className="p-2 rounded-full text-[#aebac1] hover:bg-[#2a3942] hover:text-white transition cursor-pointer"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        )}
         <h1 className="text-lg font-semibold capitalize">
           {section === 'main' ? 'Settings' : section}
         </h1>
