@@ -1,69 +1,512 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useEffect, useState, useCallback } from 'react';
+import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
+import { auth, isFirebaseConfigured } from '@/lib/firebase';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import {
+  CallSignal,
+  CallType,
+  Chat,
+  Message,
+  Profile,
+} from '@/types/dingdong';
+import AuthScreen from '@/components/AuthScreen';
+import Sidebar from '@/components/Sidebar';
+import ChatWindow from '@/components/ChatWindow';
+import CreateGroupModal from '@/components/CreateGroupModal';
+import InviteModal from '@/components/InviteModal';
+import CallModal from '@/components/CallModal';
+import SettingsView from '@/components/SettingsView';
+import { encryptMessage, decryptMessage } from '@/lib/e2ee';
+import { MessageCircle, Loader2 } from 'lucide-react';
+
+export default function DingdongHome() {
+  const [currentUser, setCurrentUser] = useState<Profile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [allUsers, setAllUsers] = useState<Profile[]>([]);
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [showInvite, setShowInvite] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [e2eeEnabled, setE2eeEnabled] = useState(true);
+
+  const [activeCall, setActiveCall] = useState<{
+    chatId: string;
+    callType: CallType;
+    isIncoming: boolean;
+    incomingOffer?: CallSignal;
+    remoteName: string;
+  } | null>(null);
+
+  // Sync user profile to Supabase
+  const syncProfile = useCallback(async (profileData: Partial<Profile> & { id: string }) => {
+    if (!isSupabaseConfigured) {
+      setCurrentUser({
+        id: profileData.id,
+        display_name: profileData.display_name || 'Dingdong User',
+        email: profileData.email || null,
+        phone: profileData.phone || null,
+        avatar_url: profileData.avatar_url || null,
+        status_text: 'Hey there! I am using Dingdong.',
+        is_online: true,
+        last_seen: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .upsert(
+        {
+          ...profileData,
+          is_online: true,
+          last_seen: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+      .select()
+      .single();
+
+    if (!error && data) {
+      setCurrentUser(data as Profile);
+    }
+  }, []);
+
+  // Listen to Supabase (Gmail) & Firebase (Phone) auth
+  useEffect(() => {
+    let mounted = true;
+
+    const initAuth = async () => {
+      if (isSupabaseConfigured) {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.user && mounted) {
+          const u = data.session.user;
+          await syncProfile({
+            id: u.id,
+            display_name:
+              u.user_metadata?.full_name ||
+              u.email?.split('@')[0] ||
+              'Dingdong User',
+            email: u.email || null,
+            avatar_url: u.user_metadata?.avatar_url || null,
+          });
+          setAuthLoading(false);
+          return;
+        }
+      }
+
+      if (isFirebaseConfigured && auth) {
+        const unsub = onAuthStateChanged(auth, async (fbUser) => {
+          if (fbUser && mounted) {
+            await syncProfile({
+              id: fbUser.uid,
+              display_name:
+                fbUser.displayName || fbUser.phoneNumber || 'Dingdong User',
+              phone: fbUser.phoneNumber || null,
+            });
+          }
+          if (mounted) setAuthLoading(false);
+        });
+        return () => unsub();
+      }
+
+      if (mounted) setAuthLoading(false);
+    };
+
+    initAuth();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        if (session?.user && mounted) {
+          const u = session.user;
+          await syncProfile({
+            id: u.id,
+            display_name:
+              u.user_metadata?.full_name ||
+              u.email?.split('@')[0] ||
+              'Dingdong User',
+            email: u.email || null,
+            avatar_url: u.user_metadata?.avatar_url || null,
+          });
+        }
+      }
+    );
+
+    return () => {
+      mounted = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, [syncProfile]);
+
+  // Load users & chats
+  const loadChatsAndUsers = useCallback(async () => {
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    const { data: usersData } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('display_name', { ascending: true });
+    if (usersData) setAllUsers(usersData as Profile[]);
+
+    const { data: memberRows } = await supabase
+      .from('chat_members')
+      .select('chat_id')
+      .eq('user_id', currentUser.id);
+
+    const chatIds = (memberRows || []).map((r) => r.chat_id);
+    if (chatIds.length === 0) {
+      setChats([]);
+      return;
+    }
+
+    const { data: chatsData } = await supabase
+      .from('chats')
+      .select('*')
+      .in('id', chatIds)
+      .order('updated_at', { ascending: false });
+
+    const { data: allMembers } = await supabase
+      .from('chat_members')
+      .select('chat_id, profiles(*)')
+      .in('chat_id', chatIds);
+
+    const hydrated: Chat[] = (chatsData || []).map((c) => {
+      const members = (allMembers || [])
+        .filter((m) => m.chat_id === c.id)
+        .map((m) => m.profiles as unknown as Profile)
+        .filter(Boolean);
+      return { ...c, members };
+    });
+
+    setChats(hydrated);
+  }, [currentUser]);
+
+  useEffect(() => {
+    loadChatsAndUsers();
+  }, [loadChatsAndUsers]);
+
+  // Load messages for active chat & subscribe to realtime
+  useEffect(() => {
+    if (!activeChatId || !isSupabaseConfigured) {
+      setMessages([]);
+      return;
+    }
+
+    const fetchMessages = async () => {
+      const { data } = await supabase
+        .from('messages')
+        .select('*, sender:profiles(*)')
+        .eq('chat_id', activeChatId)
+        .order('created_at', { ascending: true });
+      if (data) {
+        const decrypted = await Promise.all(
+          (data as unknown as Message[]).map(async (m) => ({
+            ...m,
+            content:
+              m.message_type === 'text'
+                ? await decryptMessage(activeChatId, m.content)
+                : m.content,
+          }))
+        );
+        setMessages(decrypted);
+      }
+    };
+
+    fetchMessages();
+
+    const msgChannel = supabase
+      .channel(`messages:${activeChatId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `chat_id=eq.${activeChatId}`,
+        },
+        async (payload) => {
+          const newMsg = payload.new as Message;
+          const { data: sender } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', newMsg.sender_id)
+            .single();
+          const decryptedContent =
+            newMsg.message_type === 'text'
+              ? await decryptMessage(activeChatId, newMsg.content)
+              : newMsg.content;
+          setMessages((prev) => [
+            ...prev,
+            {
+              ...newMsg,
+              content: decryptedContent,
+              sender: (sender as Profile) || undefined,
+            },
+          ]);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(msgChannel);
+    };
+  }, [activeChatId]);
+
+  // Listen for incoming calls on all user chats
+  useEffect(() => {
+    if (!currentUser || chats.length === 0 || !isSupabaseConfigured) return;
+
+    const channels = chats.map((chat) => {
+      const ch = supabase.channel(`calls:${chat.id}`);
+      ch.on('broadcast', { event: 'signal' }, ({ payload }) => {
+        const sig = payload as CallSignal;
+        if (sig.fromUserId === currentUser.id) return;
+        if (sig.type === 'offer' && !activeCall) {
+          setActiveCall({
+            chatId: chat.id,
+            callType: sig.callType,
+            isIncoming: true,
+            incomingOffer: sig,
+            remoteName: sig.fromUserName,
+          });
+        }
+      }).subscribe();
+      return ch;
+    });
+
+    return () => {
+      channels.forEach((ch) => supabase.removeChannel(ch));
+    };
+  }, [currentUser, chats, activeCall]);
+
+  const handleStartDirectChat = async (otherUser: Profile) => {
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    // Check if direct chat already exists
+    const existing = chats.find(
+      (c) =>
+        c.type === 'direct' &&
+        c.members?.some((m) => m.id === otherUser.id)
+    );
+    if (existing) {
+      setActiveChatId(existing.id);
+      return;
+    }
+
+    const { data: newChat, error } = await supabase
+      .from('chats')
+      .insert({ type: 'direct', created_by: currentUser.id })
+      .select()
+      .single();
+
+    if (error || !newChat) return;
+
+    await supabase.from('chat_members').insert([
+      { chat_id: newChat.id, user_id: currentUser.id, role: 'admin' },
+      { chat_id: newChat.id, user_id: otherUser.id, role: 'member' },
+    ]);
+
+    await loadChatsAndUsers();
+    setActiveChatId(newChat.id);
+  };
+
+  const handleCreateGroup = async (
+    name: string,
+    description: string,
+    memberIds: string[]
+  ) => {
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    const { data: newChat, error } = await supabase
+      .from('chats')
+      .insert({
+        type: 'group',
+        name,
+        description: description || null,
+        created_by: currentUser.id,
+      })
+      .select()
+      .single();
+
+    if (error || !newChat) return;
+
+    const members = [
+      { chat_id: newChat.id, user_id: currentUser.id, role: 'admin' },
+      ...memberIds.map((id) => ({
+        chat_id: newChat.id,
+        user_id: id,
+        role: 'member',
+      })),
+    ];
+
+    await supabase.from('chat_members').insert(members);
+    await supabase.from('messages').insert({
+      chat_id: newChat.id,
+      sender_id: currentUser.id,
+      content: `${currentUser.display_name} created group "${name}"`,
+      message_type: 'system',
+    });
+
+    await loadChatsAndUsers();
+    setActiveChatId(newChat.id);
+  };
+
+  const handleSendMessage = async (
+    content: string,
+    mediaUrl?: string,
+    type: 'text' | 'image' | 'file' = 'text'
+  ) => {
+    if (!currentUser || !activeChatId || !isSupabaseConfigured) return;
+    const payloadContent =
+      type === 'text' && e2eeEnabled
+        ? await encryptMessage(activeChatId, content)
+        : content;
+    await supabase.from('messages').insert({
+      chat_id: activeChatId,
+      sender_id: currentUser.id,
+      content: payloadContent,
+      media_url: mediaUrl || null,
+      message_type: type,
+    });
+    await supabase
+      .from('chats')
+      .update({ updated_at: new Date().toISOString() })
+      .eq('id', activeChatId);
+  };
+
+  const handleSignOut = async () => {
+    if (currentUser && isSupabaseConfigured) {
+      await supabase
+        .from('profiles')
+        .update({ is_online: false, last_seen: new Date().toISOString() })
+        .eq('id', currentUser.id);
+      await supabase.auth.signOut();
+    }
+    if (auth) await firebaseSignOut(auth);
+    setCurrentUser(null);
+    setChats([]);
+    setActiveChatId(null);
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-emerald-400">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <AuthScreen onAuthenticated={(p) => setCurrentUser(p)} />;
+  }
+
+  const activeChat = chats.find((c) => c.id === activeChatId) || null;
+  const activeChatTitle = activeChat
+    ? activeChat.type === 'group'
+      ? activeChat.name || 'Group'
+      : activeChat.members?.find((m) => m.id !== currentUser.id)?.display_name ||
+        'Direct Chat'
+    : '';
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="h-screen w-screen overflow-hidden bg-slate-950 flex text-slate-100">
+      <div
+        className={`${
+          activeChat ? 'hidden md:flex' : 'flex'
+        } w-full md:w-auto h-full`}
+      >
+        <Sidebar
+          currentUser={currentUser}
+          chats={chats}
+          allUsers={allUsers}
+          activeChatId={activeChatId}
+          onSelectChat={(id) => setActiveChatId(id)}
+          onStartDirectChat={handleStartDirectChat}
+          onOpenCreateGroup={() => setShowCreateGroup(true)}
+          onOpenSettings={() => setShowSettings(true)}
+          onSignOut={handleSignOut}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      </div>
+
+      {showSettings ? (
+        <SettingsView
+          currentUser={currentUser}
+          e2eeEnabled={e2eeEnabled}
+          onToggleE2ee={setE2eeEnabled}
+          onProfileUpdated={(updated) => setCurrentUser(updated)}
+          onSignOut={handleSignOut}
+          onBack={() => setShowSettings(false)}
+        />
+      ) : activeChat ? (
+        <ChatWindow
+          currentUser={currentUser}
+          chat={activeChat}
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          onStartCall={(callType) =>
+            setActiveCall({
+              chatId: activeChat.id,
+              callType,
+              isIncoming: false,
+              remoteName: activeChatTitle,
+            })
+          }
+          onOpenInvite={() => setShowInvite(true)}
+          onBack={() => setActiveChatId(null)}
+        />
+      ) : (
+        <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0b141a] text-center p-8">
+          <div />
+          <div className="flex flex-col items-center">
+            <div className="w-20 h-20 rounded-full bg-[#202c33]/60 flex items-center justify-center mb-4">
+              <MessageCircle className="w-10 h-10 text-[#8696a0]" />
+            </div>
+            <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
+            <p className="text-[#8696a0] text-xs mt-1">
+              Fast, free real-time chat, groups &amp; HD calls
+            </p>
+          </div>
+          <p className="text-xs text-[#8696a0]">
+            Your personal messages are{' '}
+            <span className="text-[#00a884]">end-to-end encrypted</span>
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {showCreateGroup && (
+        <CreateGroupModal
+          currentUser={currentUser}
+          allUsers={allUsers}
+          onClose={() => setShowCreateGroup(false)}
+          onCreateGroup={handleCreateGroup}
+        />
+      )}
+
+      {showInvite && activeChat && (
+        <InviteModal
+          currentUser={currentUser}
+          chat={activeChat}
+          allUsers={allUsers}
+          onClose={() => setShowInvite(false)}
+          onMemberAdded={loadChatsAndUsers}
+        />
+      )}
+
+      {activeCall && (
+        <CallModal
+          currentUser={currentUser}
+          chatId={activeCall.chatId}
+          callType={activeCall.callType}
+          isIncoming={activeCall.isIncoming}
+          incomingOffer={activeCall.incomingOffer}
+          remoteName={activeCall.remoteName}
+          onClose={() => setActiveCall(null)}
+        />
+      )}
+    </main>
   );
 }
