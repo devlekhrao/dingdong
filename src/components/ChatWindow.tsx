@@ -12,6 +12,13 @@ import {
   ArrowLeft,
   Users,
   Loader2,
+  Smile,
+  Mic,
+  Square,
+  Reply,
+  Trash2,
+  CheckCheck,
+  X,
 } from 'lucide-react';
 import ContactProfileView from '@/components/ContactProfileView';
 
@@ -38,6 +45,13 @@ export default function ChatWindow({
   const [sending, setSending] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [reactions, setReactions] = useState<Record<string, string[]>>({});
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
+  const [recording, setRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -115,10 +129,55 @@ export default function ChatWindow({
     if (!text.trim() || sending) return;
     setSending(true);
     try {
-      await onSendMessage(text.trim());
+      const finalContent = replyTo
+        ? `↩ ${replyTo.sender?.display_name || 'Message'}: "${replyTo.content.slice(0, 40)}"\n${text.trim()}`
+        : text.trim();
+      await onSendMessage(finalContent);
       setText('');
+      setReplyTo(null);
+      setShowEmoji(false);
     } finally {
       setSending(false);
+    }
+  };
+
+  const toggleVoiceRecording = async () => {
+    if (recording && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setRecording(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        setUploading(true);
+        try {
+          const path = `${chat.id}/voice-${Date.now()}.webm`;
+          const { error } = await supabase.storage
+            .from('dingdong-media')
+            .upload(path, blob);
+          if (!error) {
+            const { data: urlData } = supabase.storage
+              .from('dingdong-media')
+              .getPublicUrl(path);
+            await onSendMessage('Voice message', urlData.publicUrl, 'file');
+          }
+        } finally {
+          setUploading(false);
+        }
+      };
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setRecording(true);
+    } catch (err) {
+      console.error('Microphone access denied:', err);
     }
   };
 
@@ -302,32 +361,119 @@ export default function ChatWindow({
                 )}
 
                 {msg.message_type === 'file' && msg.media_url && (
-                  <a
-                    href={msg.media_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline text-emerald-300 block mb-1"
-                  >
-                    📎 {msg.content || 'Download file'}
-                  </a>
+                  msg.media_url.endsWith('.webm') ? (
+                    <audio controls src={msg.media_url} className="max-w-full mb-1" />
+                  ) : (
+                    <a
+                      href={msg.media_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline text-emerald-300 block mb-1"
+                    >
+                      📎 {msg.content || 'Download file'}
+                    </a>
+                  )
                 )}
 
                 {msg.content && msg.message_type === 'text' && (
                   <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                 )}
 
-                <p className="text-[10px] text-white/60 text-right mt-1">
-                  {new Date(msg.created_at).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
+                <div className="flex items-center justify-end gap-1 mt-1">
+                  <span className="text-[10px] text-white/60">
+                    {new Date(msg.created_at).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                  {isMe && <CheckCheck className="w-3.5 h-3.5 text-sky-400" />}
+                </div>
               </div>
+
+              {/* Quick Actions: Reply, React, Delete */}
+              <div className="hidden group-hover:flex items-center gap-1 mt-1 px-1">
+                {['👍', '❤️', '😂', '😮'].map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() =>
+                      setReactions((prev) => ({
+                        ...prev,
+                        [msg.id]: [...(prev[msg.id] || []), emoji],
+                      }))
+                    }
+                    className="text-xs hover:scale-125 transition cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setReplyTo(msg)}
+                  title="Reply"
+                  className="p-1 text-[#8696a0] hover:text-white cursor-pointer"
+                >
+                  <Reply className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDeletedIds((prev) => new Set(prev).add(msg.id))
+                  }
+                  title="Delete"
+                  className="p-1 text-[#8696a0] hover:text-red-400 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {reactions[msg.id]?.length > 0 && (
+                <div className="flex gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-[#202c33] text-xs">
+                  {reactions[msg.id].map((r, i) => (
+                    <span key={i}>{r}</span>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
         <div ref={bottomRef} />
       </div>
+
+      {/* Reply Preview */}
+      {replyTo && (
+        <div className="px-4 py-2 bg-[#182229] border-t border-[#222e35] flex items-center justify-between text-xs text-[#aebac1]">
+          <span className="truncate">
+            Replying to <strong>{replyTo.sender?.display_name || 'Message'}</strong>:{' '}
+            {replyTo.content}
+          </span>
+          <button
+            type="button"
+            onClick={() => setReplyTo(null)}
+            className="p-1 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Quick Emoji Picker */}
+      {showEmoji && (
+        <div className="px-4 py-2 bg-[#202c33] border-t border-[#2a3942] flex flex-wrap gap-2">
+          {['😀', '😂', '❤️', '👍', '🔥', '🎉', '🙏', '😮', '😢', '👏'].map(
+            (em) => (
+              <button
+                key={em}
+                type="button"
+                onClick={() => setText((prev) => prev + em)}
+                className="text-xl hover:scale-125 transition cursor-pointer"
+              >
+                {em}
+              </button>
+            )
+          )}
+        </div>
+      )}
 
       {/* Input */}
       <form
@@ -354,6 +500,15 @@ export default function ChatWindow({
           )}
         </button>
 
+        <button
+          type="button"
+          onClick={() => setShowEmoji((v) => !v)}
+          title="Emoji"
+          className="p-2.5 rounded-2xl text-[#8696a0] hover:text-white transition cursor-pointer"
+        >
+          <Smile className="w-5 h-5" />
+        </button>
+
         <input
           type="text"
           value={text}
@@ -365,13 +520,28 @@ export default function ChatWindow({
           className="flex-1 px-4 py-2.5 rounded-lg bg-[#2a3942] text-[#e9edef] placeholder-[#8696a0] text-sm focus:outline-none"
         />
 
-        <button
-          type="submit"
-          disabled={!text.trim() || sending}
-          className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition disabled:opacity-40 cursor-pointer"
-        >
-          <Send className="w-5 h-5" />
-        </button>
+        {text.trim() ? (
+          <button
+            type="submit"
+            disabled={sending}
+            className="p-2.5 rounded-2xl bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] transition disabled:opacity-40 cursor-pointer"
+          >
+            <Send className="w-5 h-5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={toggleVoiceRecording}
+            title={recording ? 'Stop recording' : 'Record voice message'}
+            className={`p-2.5 rounded-2xl transition cursor-pointer ${
+              recording
+                ? 'bg-red-600 text-white animate-pulse'
+                : 'bg-[#00a884] text-[#111b21] hover:bg-[#06cf9c]'
+            }`}
+          >
+            {recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          </button>
+        )}
       </form>
     </div>
   );
