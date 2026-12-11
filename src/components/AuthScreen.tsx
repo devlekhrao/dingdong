@@ -8,6 +8,7 @@ import {
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { COUNTRIES } from '@/lib/countries';
 import { Profile } from '@/types/dingdong';
 import {
   Phone,
@@ -20,19 +21,6 @@ import {
 interface AuthScreenProps {
   onAuthenticated: (profile: Profile) => void;
 }
-
-const COUNTRIES = [
-  { code: '+91', label: '🇮🇳 India (+91)' },
-  { code: '+1', label: '🇺🇸 United States (+1)' },
-  { code: '+44', label: '🇬🇧 United Kingdom (+44)' },
-  { code: '+971', label: '🇦🇪 UAE (+971)' },
-  { code: '+61', label: '🇦🇺 Australia (+61)' },
-  { code: '+65', label: '🇸🇬 Singapore (+65)' },
-  { code: '+49', label: '🇩🇪 Germany (+49)' },
-  { code: '+33', label: '🇫🇷 France (+33)' },
-  { code: '+81', label: '🇯🇵 Japan (+81)' },
-  { code: '+55', label: '🇧🇷 Brazil (+55)' },
-];
 
 export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [mode, setMode] = useState<'phone' | 'otp'>('phone');
