@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   Settings,
 } from 'lucide-react';
+import MobileBottomNav from '@/components/mobile/MobileBottomNav';
 
 interface SidebarProps {
   currentUser: Profile;
@@ -67,8 +68,8 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full w-full md:w-auto">
-      {/* Far-Left WhatsApp Navigation Rail */}
-      <nav className="w-16 lg:w-44 bg-[#1d1f1f] border-r border-[#2a2d2d] flex flex-col justify-between py-3 px-2 shrink-0">
+      {/* Far-Left WhatsApp Navigation Rail (Desktop/Tablet) */}
+      <nav className="hidden md:flex w-16 lg:w-44 bg-[#1d1f1f] border-r border-[#2a2d2d] flex-col justify-between py-3 px-2 shrink-0">
         <div className="space-y-1">
           <button
             onClick={() => setNav('chats')}
@@ -282,6 +283,14 @@ export default function Sidebar({
             ))
           )}
         </div>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <MobileBottomNav
+          activeTab={nav}
+          chatsCount={chats.length}
+          onSelectTab={setNav}
+          onOpenSettings={onOpenSettings}
+        />
       </aside>
     </div>
   );

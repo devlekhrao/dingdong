@@ -10,9 +10,17 @@
   "icons": [
     {
       "src": "/logo.svg",
-      "sizes": "any",
+      "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chats",
+      "short_name": "Chats",
+      "url": "/",
+      "icons": [{ "src": "/logo.svg", "sizes": "192x192" }]
     }
   ]
 }

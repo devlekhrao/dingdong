@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: "Dingdong — Real-Time Chat, Groups & HD Calls",
   description: "Fast, free real-time communication platform",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/logo.svg",
+    apple: "/logo.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
