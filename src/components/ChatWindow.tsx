@@ -137,9 +137,9 @@ export default function ChatWindow({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0b141a]">
+    <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0b141a]">
       {/* Header */}
-      <header className="px-4 py-3 bg-[#202c33] border-b border-[#222e35] flex items-center justify-between">
+      <header className="px-4 py-3 bg-[#202c33] border-b border-[#222e35] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {onBack && (
             <button
@@ -200,7 +200,7 @@ export default function ChatWindow({
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
         {messages.map((msg) => {
           const isMe = msg.sender_id === currentUser.id;
           if (msg.message_type === 'system') {
@@ -270,7 +270,7 @@ export default function ChatWindow({
       {/* Input */}
       <form
         onSubmit={handleSubmit}
-        className="px-4 py-2.5 bg-[#202c33] flex items-center gap-2"
+        className="px-3 py-2.5 bg-[#202c33] flex items-center gap-2 shrink-0 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
       >
         <input
           ref={fileInputRef}

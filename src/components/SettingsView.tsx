@@ -150,9 +150,17 @@ export default function SettingsView({
               onClick={() => setSection('profile')}
               className="w-full p-4 rounded-xl bg-[#202c33] hover:bg-[#2a3942] transition flex items-center gap-4 text-left cursor-pointer"
             >
-              <div className="w-14 h-14 rounded-full bg-[#00a884] flex items-center justify-center text-white text-xl font-bold shrink-0">
-                {currentUser.display_name.charAt(0).toUpperCase()}
-              </div>
+              {currentUser.avatar_url ? (
+                <img
+                  src={currentUser.avatar_url}
+                  alt={currentUser.display_name}
+                  className="w-14 h-14 rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-[#00a884] flex items-center justify-center text-white text-xl font-bold shrink-0">
+                  {currentUser.display_name.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-white text-base truncate">
                   {currentUser.display_name}
@@ -213,6 +221,47 @@ export default function SettingsView({
             onSubmit={handleSaveProfile}
             className="p-5 rounded-xl bg-[#202c33] space-y-4"
           >
+            <div className="flex items-center gap-4">
+              {currentUser.avatar_url ? (
+                <img
+                  src={currentUser.avatar_url}
+                  alt={currentUser.display_name}
+                  className="w-16 h-16 rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-[#00a884] flex items-center justify-center text-white text-2xl font-bold shrink-0">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <label className="px-3.5 py-2 rounded-lg bg-[#111b21] border border-[#2a3942] text-xs font-medium text-[#00a884] hover:bg-[#2a3942] cursor-pointer">
+                Change Photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file || !isSupabaseConfigured) return;
+                    const ext = file.name.split('.').pop();
+                    const path = `avatars/${currentUser.id}-${Date.now()}.${ext}`;
+                    const { error } = await supabase.storage
+                      .from('dingdong-media')
+                      .upload(path, file);
+                    if (error) return;
+                    const { data: urlData } = supabase.storage
+                      .from('dingdong-media')
+                      .getPublicUrl(path);
+                    const { data: updated } = await supabase
+                      .from('profiles')
+                      .update({ avatar_url: urlData.publicUrl })
+                      .eq('id', currentUser.id)
+                      .select()
+                      .single();
+                    if (updated) onProfileUpdated(updated as Profile);
+                  }}
+                />
+              </label>
+            </div>
             <div>
               <label className="block text-xs text-[#8696a0] mb-1">
                 Display Name
