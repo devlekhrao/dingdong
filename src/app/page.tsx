@@ -444,6 +444,19 @@ export default function DingdongHome() {
           activeChatId={activeChatId}
           onSelectChat={(id) => setActiveChatId(id)}
           onStartDirectChat={handleStartDirectChat}
+          onStartCallFromList={(chat, callType) => {
+            const name =
+              chat.type === 'group'
+                ? chat.name || 'Group'
+                : chat.members?.find((m) => m.id !== currentUser.id)
+                    ?.display_name || 'Direct Chat';
+            setActiveCall({
+              chatId: chat.id,
+              callType,
+              isIncoming: false,
+              remoteName: name,
+            });
+          }}
           onOpenCreateGroup={() => setShowCreateGroup(true)}
           onOpenSettings={() => setShowSettings(true)}
           onSignOut={handleSignOut}

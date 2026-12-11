@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Chat, Profile } from '@/types/dingdong';
+import { Chat, Profile, CallType } from '@/types/dingdong';
 import {
   Search,
   Users,
@@ -10,6 +10,7 @@ import {
   Circle,
   MessageCircle,
   Phone,
+  Video,
   Image as ImageIcon,
   MoreHorizontal,
   Settings,
@@ -23,6 +24,7 @@ interface SidebarProps {
   activeChatId: string | null;
   onSelectChat: (chatId: string) => void;
   onStartDirectChat: (otherUser: Profile) => void;
+  onStartCallFromList: (chat: Chat, callType: CallType) => void;
   onOpenCreateGroup: () => void;
   onOpenSettings: () => void;
   onSignOut: () => void;
@@ -35,6 +37,7 @@ export default function Sidebar({
   activeChatId,
   onSelectChat,
   onStartDirectChat,
+  onStartCallFromList,
   onOpenCreateGroup,
   onOpenSettings,
   onSignOut,
@@ -162,7 +165,13 @@ export default function Sidebar({
             <MoreHorizontal className="w-5 h-5" />
           </button>
           <h1 className="text-base font-semibold text-white">
-            {nav === 'people' ? 'People' : nav === 'groups' ? 'Groups' : 'Chats'}
+            {nav === 'people'
+              ? 'People'
+              : nav === 'groups'
+              ? 'Groups'
+              : nav === 'calls'
+              ? 'Calls'
+              : 'Chats'}
           </h1>
           <button
             onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
@@ -189,7 +198,53 @@ export default function Sidebar({
 
         {/* List */}
         <div className="flex-1 overflow-y-auto">
-          {nav !== 'people' ? (
+          {nav === 'calls' ? (
+            filteredChats.length === 0 ? (
+              <div className="p-8 text-center text-[#8696a0] text-sm">
+                No contacts to call yet. Start a chat in <strong>People</strong> first.
+              </div>
+            ) : (
+              filteredChats.map((chat) => {
+                const title = getChatTitle(chat);
+                return (
+                  <div
+                    key={chat.id}
+                    className="w-full px-3 py-3 flex items-center justify-between gap-3 border-b border-[#202c33]/60 hover:bg-[#202c33] transition"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-11 h-11 rounded-full bg-[#2a3942] flex items-center justify-center text-white font-semibold shrink-0">
+                        {title.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#e9edef] truncate text-[15px]">
+                          {title}
+                        </p>
+                        <p className="text-xs text-[#8696a0]">
+                          Tap to start audio or video call
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => onStartCallFromList(chat, 'audio')}
+                        title="Audio Call"
+                        className="p-2.5 rounded-full bg-[#2a3942] text-[#00a884] hover:bg-[#00a884] hover:text-[#111b21] transition cursor-pointer"
+                      >
+                        <Phone className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => onStartCallFromList(chat, 'video')}
+                        title="Video Call"
+                        className="p-2.5 rounded-full bg-[#2a3942] text-[#00a884] hover:bg-[#00a884] hover:text-[#111b21] transition cursor-pointer"
+                      >
+                        <Video className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )
+          ) : nav !== 'people' ? (
             filteredChats.length === 0 ? (
               <div className="p-8 text-center text-[#8696a0] text-sm">
                 No chats yet. Click <strong>+</strong> to message someone or create a group.
