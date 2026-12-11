@@ -144,8 +144,8 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
   return (
     <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2">
-      {/* Left Side: White Background with Big Logo & People Illustration */}
-      <div className="bg-white text-slate-900 flex flex-col items-center justify-center p-8 lg:p-14 border-b lg:border-b-0 lg:border-r border-slate-200">
+      {/* Left Side: White Background with Big Logo & People Illustration (Desktop only) */}
+      <div className="hidden lg:flex bg-white text-slate-900 flex-col items-center justify-center p-14 border-r border-slate-200">
         <div className="max-w-md w-full flex flex-col items-center text-center">
           <img
             src="/logo.svg"
@@ -186,6 +186,10 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       {/* Right Side: Mobile Login Form */}
       <div className="bg-[#0b141a] flex items-center justify-center p-6 lg:p-12">
         <div className="w-full max-w-md bg-[#111b21] border border-[#222e35] rounded-2xl shadow-2xl p-8 text-slate-100">
+          <div className="flex lg:hidden items-center gap-3 mb-5">
+            <img src="/logo.svg" alt="Dingdong" className="w-10 h-10 rounded-xl" />
+            <span className="text-xl font-bold text-white">Dingdong</span>
+          </div>
           <h2 className="text-2xl font-bold text-white">Sign in to Dingdong</h2>
           <p className="text-sm text-[#8696a0] mt-1 mb-6">
             Enter your mobile number to receive a 6-digit verification code.
