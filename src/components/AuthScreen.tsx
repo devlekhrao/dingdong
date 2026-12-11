@@ -157,9 +157,11 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       <div className="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-8 text-slate-100">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mb-4">
-            <MessageCircle className="w-8 h-8 text-emerald-400" />
-          </div>
+          <img
+            src="/logo.svg"
+            alt="Dingdong"
+            className="w-16 h-16 rounded-2xl mb-4 shadow-lg"
+          />
           <h1 className="text-3xl font-bold tracking-tight text-white">
             Dingdong
           </h1>

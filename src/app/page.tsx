@@ -462,9 +462,11 @@ export default function DingdongHome() {
         <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0b141a] text-center p-8">
           <div />
           <div className="flex flex-col items-center">
-            <div className="w-20 h-20 rounded-full bg-[#202c33]/60 flex items-center justify-center mb-4">
-              <MessageCircle className="w-10 h-10 text-[#8696a0]" />
-            </div>
+            <img
+              src="/logo.svg"
+              alt="Dingdong"
+              className="w-20 h-20 rounded-2xl mb-4 opacity-80"
+            />
             <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
             <p className="text-[#8696a0] text-xs mt-1">
               Fast, free real-time chat, groups &amp; HD calls
