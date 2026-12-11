@@ -7,7 +7,7 @@ import {
   Phone,
   Video,
   Send,
-  Paperclip,
+  Plus,
   UserPlus,
   ArrowLeft,
   Users,
@@ -219,10 +219,10 @@ export default function ChatWindow({
               className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm shadow ${
+                className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow ${
                   isMe
-                    ? 'bg-[#005c4b] text-[#e9edef] rounded-tr-none'
-                    : 'bg-[#202c33] text-[#e9edef] rounded-tl-none'
+                    ? 'bg-[#005c4b] text-[#e9edef] rounded-br-sm'
+                    : 'bg-[#202c33] text-[#e9edef] rounded-bl-sm'
                 }`}
               >
                 {!isMe && chat.type === 'group' && (
@@ -282,12 +282,13 @@ export default function ChatWindow({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+          title="Add attachment"
+          className="p-2.5 rounded-2xl bg-[#2a3942] text-[#e9edef] hover:text-white hover:bg-[#374852] transition cursor-pointer"
         >
           {uploading ? (
             <Loader2 className="w-5 h-5 animate-spin" />
           ) : (
-            <Paperclip className="w-5 h-5" />
+            <Plus className="w-5 h-5" />
           )}
         </button>
 

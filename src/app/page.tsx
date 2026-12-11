@@ -19,6 +19,10 @@ import InviteModal from '@/components/InviteModal';
 import CallModal from '@/components/CallModal';
 import SettingsView from '@/components/SettingsView';
 import { encryptMessage, decryptMessage } from '@/lib/e2ee';
+import {
+  requestNotificationPermission,
+  showAppNotification,
+} from '@/lib/notifications';
 import { MessageCircle, Loader2 } from 'lucide-react';
 
 export default function DingdongHome() {
@@ -187,7 +191,10 @@ export default function DingdongHome() {
 
   useEffect(() => {
     loadChatsAndUsers();
-  }, [loadChatsAndUsers]);
+    if (currentUser) {
+      requestNotificationPermission();
+    }
+  }, [loadChatsAndUsers, currentUser]);
 
   // Load messages for active chat & subscribe to realtime
   useEffect(() => {
@@ -247,6 +254,13 @@ export default function DingdongHome() {
               sender: (sender as Profile) || undefined,
             },
           ]);
+          if (newMsg.sender_id !== currentUser?.id) {
+            const senderName = (sender as Profile)?.display_name || 'New message';
+            showAppNotification(
+              senderName,
+              newMsg.message_type === 'text' ? decryptedContent : 'Sent an attachment'
+            );
+          }
         }
       )
       .subscribe();
@@ -266,6 +280,10 @@ export default function DingdongHome() {
         const sig = payload as CallSignal;
         if (sig.fromUserId === currentUser.id) return;
         if (sig.type === 'offer' && !activeCall) {
+          showAppNotification(
+            `Incoming ${sig.callType} call`,
+            `${sig.fromUserName} is calling you on Dingdong`
+          );
           setActiveCall({
             chatId: chat.id,
             callType: sig.callType,

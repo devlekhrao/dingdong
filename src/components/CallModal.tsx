@@ -11,6 +11,8 @@ import {
   PhoneOff,
   MonitorUp,
   PhoneIncoming,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 interface CallModalProps {
@@ -56,6 +58,7 @@ export default function CallModal({
   );
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(callType === 'video');
+  const [speakerOn, setSpeakerOn] = useState(true);
   const [screenSharing, setScreenSharing] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -247,6 +250,13 @@ export default function CallModal({
     setCamOn(!camOn);
   };
 
+  const toggleSpeaker = () => {
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.muted = speakerOn;
+    }
+    setSpeakerOn(!speakerOn);
+  };
+
   const toggleScreenShare = async () => {
     if (!pcRef.current) return;
     if (!screenSharing) {
@@ -332,6 +342,20 @@ export default function CallModal({
         </div>
       ) : (
         <div className="flex items-center gap-4 mb-4">
+          <button
+            onClick={toggleSpeaker}
+            className={`p-3.5 rounded-full transition cursor-pointer ${
+              speakerOn ? 'bg-slate-800 hover:bg-slate-700' : 'bg-amber-600'
+            }`}
+            title={speakerOn ? 'Speaker On' : 'Speaker Muted'}
+          >
+            {speakerOn ? (
+              <Volume2 className="w-5 h-5" />
+            ) : (
+              <VolumeX className="w-5 h-5" />
+            )}
+          </button>
+
           <button
             onClick={toggleMic}
             className={`p-3.5 rounded-full transition cursor-pointer ${
