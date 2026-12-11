@@ -10,9 +10,7 @@ import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Profile } from '@/types/dingdong';
 import {
-  MessageCircle,
   Phone,
-  Mail,
   ArrowRight,
   ShieldCheck,
   Loader2,
@@ -24,7 +22,7 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
-  const [mode, setMode] = useState<'choose' | 'phone' | 'otp'>('choose');
+  const [mode, setMode] = useState<'phone' | 'otp'>('phone');
   const [phoneNumber, setPhoneNumber] = useState('+1');
   const [displayName, setDisplayName] = useState('');
   const [otp, setOtp] = useState('');
@@ -192,43 +190,6 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </div>
         )}
 
-        {/* Mode: Choose */}
-        {mode === 'choose' && (
-          <div className="space-y-3.5">
-            <button
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl bg-white text-slate-900 font-semibold hover:bg-slate-100 transition disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Mail className="w-5 h-5 text-red-500" />
-              )}
-              Continue with Gmail
-            </button>
-
-            <div className="relative flex py-2 items-center">
-              <div className="flex-grow border-t border-slate-800" />
-              <span className="flex-shrink mx-3 text-xs uppercase text-slate-500">
-                or
-              </span>
-              <div className="flex-grow border-t border-slate-800" />
-            </div>
-
-            <button
-              onClick={() => {
-                setError(null);
-                setMode('phone');
-              }}
-              className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition cursor-pointer"
-            >
-              <Phone className="w-5 h-5" />
-              Continue with Mobile Number
-            </button>
-          </div>
-        )}
-
         {/* Mode: Phone Input */}
         {mode === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
@@ -270,17 +231,9 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  Send OTP <ArrowRight className="w-4 h-4" />
+                  <Phone className="w-4 h-4" /> Send OTP <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMode('choose')}
-              className="w-full text-center text-xs text-slate-400 hover:text-slate-200 pt-1 cursor-pointer"
-            >
-              Back to login options
             </button>
           </form>
         )}
