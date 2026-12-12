@@ -27,6 +27,7 @@ import {
   Image as ImageIcon,
   Camera,
   Headphones,
+  Info,
 } from 'lucide-react';
 import ContactProfileView from '@/components/ContactProfileView';
 
@@ -61,6 +62,7 @@ export default function ChatWindow({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showRightPanel, setShowRightPanel] = useState(false);
   const [emojiTab, setEmojiTab] = useState<'emojis' | 'stickers' | 'gifs'>('emojis');
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -257,7 +259,8 @@ export default function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0B0D12]">
+    <div className="flex-1 flex h-full min-h-0 bg-[#0B0D12]">
+      <div className="flex-1 flex flex-col h-full min-h-0">
       {/* Header */}
       <header className="relative z-20 px-4 py-3 bg-[#16181F] border-b border-[#232631] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -324,9 +327,20 @@ export default function ChatWindow({
           <button
             onClick={() => onStartCall('video')}
             title="Video Call"
-            className="p-2 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
           >
             <Video className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setShowRightPanel((v) => !v)}
+            title="Room Info"
+            className={`p-2 rounded-lg transition cursor-pointer ${
+              showRightPanel
+                ? 'bg-white text-black'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+            }`}
+          >
+            <Info className="w-5 h-5" />
           </button>
         </div>
       </header>
@@ -823,6 +837,59 @@ export default function ChatWindow({
             />
           </div>
         </div>
+      )}
+      </div>
+
+      {/* Element-Style Right Room Info Panel */}
+      {showRightPanel && (
+        <aside className="hidden lg:flex w-72 bg-[#111318] border-l border-[#232631] flex-col h-full overflow-y-auto p-4 space-y-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-white">Room Info</h3>
+            <button
+              type="button"
+              onClick={() => setShowRightPanel(false)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex flex-col items-center text-center py-2">
+            <div className="w-16 h-16 rounded-full bg-[#27272A] flex items-center justify-center text-white text-xl font-bold mb-2">
+              {title.charAt(0).toUpperCase()}
+            </div>
+            <p className="font-semibold text-white text-sm">{title}</p>
+            <p className="text-xs text-zinc-500 mt-0.5">{subtitle}</p>
+          </div>
+          {chat.type === 'group' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-zinc-400">
+                  Members ({chat.members?.length || 0})
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenInvite}
+                  className="text-xs text-white hover:underline cursor-pointer"
+                >
+                  + Invite
+                </button>
+              </div>
+              <div className="space-y-1.5">
+                {(chat.members || []).map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-center gap-2 text-xs text-zinc-300 py-1"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-[#27272A] flex items-center justify-center text-[10px] font-bold">
+                      {m.display_name.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="truncate">{m.display_name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
       )}
     </div>
   );
