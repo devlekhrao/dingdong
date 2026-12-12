@@ -356,7 +356,10 @@ export default function ChatWindow({
             <Search className="w-5 h-5" />
           </button>
           <button
-            onClick={() => setShowRightPanel((v) => !v)}
+            onClick={() => {
+              setThreadParent(null);
+              setShowRightPanel((v) => !v);
+            }}
             title="Room Info"
             className={`p-2 rounded-lg transition cursor-pointer ${
               showRightPanel
@@ -616,6 +619,7 @@ export default function ChatWindow({
                     <button
                       type="button"
                       onClick={() => {
+                        setShowRightPanel(false);
                         setThreadParent(msg);
                         setOpenMenuId(null);
                       }}
