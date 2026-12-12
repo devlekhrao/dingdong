@@ -26,10 +26,10 @@ body {
 }
 
 html.light-mode {
-  filter: invert(0.94) hue-rotate(180deg);
+  filter: invert(0.92) hue-rotate(180deg);
 }
 
-html.light-mode img,
+html.light-mode img:not([src*="logo-dark.svg"]),
 html.light-mode video {
   filter: invert(1) hue-rotate(180deg);
 }
