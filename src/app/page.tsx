@@ -564,20 +564,42 @@ export default function DingdongHome() {
               onBack={() => setActiveChatId(null)}
             />
           ) : (
-            <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0b141a] text-center p-8">
+            <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0B0D12] text-center p-8">
               <div />
-              <div className="flex flex-col items-center">
+              <div className="max-w-md w-full flex flex-col items-center">
                 <img
                   src="/logo-dark.svg"
                   alt="Dingdong"
-                  className="w-20 h-20 mb-4 opacity-80"
+                  className="w-20 h-20 mb-4 opacity-90"
                 />
-                <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
-                <p className="text-[#8696a0] text-xs mt-1">
-                  Fast, free real-time chat, groups &amp; HD calls
+                <h2 className="text-2xl font-semibold text-white">
+                  Welcome to Dingdong
+                </h2>
+                <p className="text-zinc-400 text-xs mt-1.5 mb-6">
+                  End-to-end encrypted messaging, groups &amp; HD calls.
                 </p>
+                <div className="grid grid-cols-2 gap-3 w-full text-left">
+                  <button
+                    onClick={() => setShowCreateGroup(true)}
+                    className="p-3.5 rounded-2xl bg-[#16181F] border border-[#232631] hover:bg-[#1E212B] transition cursor-pointer"
+                  >
+                    <p className="text-sm font-medium text-white">Create Group</p>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Start a room &amp; invite people
+                    </p>
+                  </button>
+                  <button
+                    onClick={() => setShowSettings(true)}
+                    className="p-3.5 rounded-2xl bg-[#16181F] border border-[#232631] hover:bg-[#1E212B] transition cursor-pointer"
+                  >
+                    <p className="text-sm font-medium text-white">Settings</p>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      Profile, privacy &amp; E2EE
+                    </p>
+                  </button>
+                </div>
               </div>
-              <p className="text-xs text-[#8E95A5]">
+              <p className="text-xs text-zinc-500">
                 Your personal messages are{' '}
                 <span className="text-white font-medium">
                   end-to-end encrypted

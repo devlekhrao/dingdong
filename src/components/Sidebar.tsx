@@ -72,9 +72,14 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full w-full md:w-auto">
-      {/* Far-Left WhatsApp Web Slim Icon Rail (Desktop/Tablet) */}
-      <nav className="hidden md:flex w-[60px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
-        <div className="flex flex-col items-center gap-2 w-full px-2">
+      {/* Far-Left Element-Style Space Rail (Desktop/Tablet) */}
+      <nav className="hidden md:flex w-[68px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
+        <div className="flex flex-col items-center gap-2.5 w-full px-2">
+          <img
+            src="/logo-dark.svg"
+            alt="Dingdong"
+            className="w-8 h-8 mb-1 opacity-90"
+          />
           <button
             onClick={() => setNav('chats')}
             title="Chats"
