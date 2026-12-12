@@ -546,7 +546,7 @@ export default function ChatWindow({
                   )
                 )}
 
-                <div className="flex items-center justify-end gap-1 mt-1">
+                <div className="flex items-center justify-end gap-1.5 mt-1">
                   <span className="text-[10px] text-white/60">
                     {new Date(msg.created_at).toLocaleTimeString([], {
                       hour: '2-digit',
@@ -561,17 +561,17 @@ export default function ChatWindow({
                     ) : (
                       <Check className="w-3.5 h-3.5 text-zinc-400" />
                     ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenMenuId(openMenuId === msg.id ? null : msg.id)
+                    }
+                    title="Message options"
+                    className="p-0.5 rounded-full text-zinc-300 hover:text-white hover:bg-black/30 transition cursor-pointer"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                {/* Chevron trigger for WhatsApp-style dropdown */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenMenuId(openMenuId === msg.id ? null : msg.id)
-                  }
-                  className="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-black/30 text-zinc-300 opacity-70 hover:opacity-100 transition cursor-pointer"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
               </div>
 
               {/* Floating Emoji Pill + Dropdown Menu */}
