@@ -33,3 +33,11 @@ html.light-mode img:not([src*="logo-dark.svg"]),
 html.light-mode video {
   filter: invert(1) hue-rotate(180deg);
 }
+
+html.light-mode nav {
+  background-color: #0f0d0a !important;
+}
+
+html.light-mode aside {
+  background-color: #000000 !important;
+}
