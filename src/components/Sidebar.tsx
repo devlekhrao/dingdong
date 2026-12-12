@@ -8,10 +8,12 @@ import {
   LogOut,
   Plus,
   Circle,
-  MessageCircle,
+  MessageSquare,
   Phone,
   Video,
-  UserSearch,
+  PhoneCall,
+  UsersRound,
+  Contact,
   User,
   MoreHorizontal,
   Settings,
@@ -85,11 +87,11 @@ export default function Sidebar({
             title="Chats"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'chats'
-                ? 'bg-white text-black'
+                ? 'bg-[#00A884] text-white shadow-md'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <MessageCircle className="w-5 h-5" />
+            <MessageSquare className="w-5 h-5" />
           </button>
 
           <button
@@ -97,11 +99,11 @@ export default function Sidebar({
             title="Calls"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'calls'
-                ? 'bg-white text-black'
+                ? 'bg-[#00A884] text-white shadow-md'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <Phone className="w-5 h-5" />
+            <PhoneCall className="w-5 h-5" />
           </button>
 
           <button
@@ -109,11 +111,11 @@ export default function Sidebar({
             title="Groups"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'groups'
-                ? 'bg-white text-black'
+                ? 'bg-[#00A884] text-white shadow-md'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <Users className="w-5 h-5" />
+            <UsersRound className="w-5 h-5" />
           </button>
 
           <button
@@ -121,11 +123,11 @@ export default function Sidebar({
             title="People"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'people'
-                ? 'bg-white text-black'
+                ? 'bg-[#00A884] text-white shadow-md'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <UserSearch className="w-5 h-5" />
+            <Contact className="w-5 h-5" />
           </button>
         </div>
 
