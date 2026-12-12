@@ -11,7 +11,6 @@ import {
   MessageSquareText,
   Phone,
   Video,
-  Users,
   Contact,
   User,
   MoreHorizontal,
