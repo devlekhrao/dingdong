@@ -20,6 +20,9 @@ import {
   Check,
   CheckCheck,
   X,
+  ChevronDown,
+  Copy,
+  Download,
 } from 'lucide-react';
 import ContactProfileView from '@/components/ContactProfileView';
 
@@ -51,6 +54,8 @@ export default function ChatWindow({
   const [reactions, setReactions] = useState<Record<string, string[]>>({});
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [readByOther, setReadByOther] = useState<boolean>(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -383,7 +388,8 @@ export default function ChatWindow({
                   <img
                     src={msg.media_url}
                     alt="Attachment"
-                    className="rounded-lg max-h-64 object-cover mb-1.5"
+                    onClick={() => setLightboxUrl(msg.media_url)}
+                    className="rounded-xl max-h-64 object-cover mb-1.5 cursor-pointer hover:opacity-95 transition"
                   />
                 )}
 
@@ -429,44 +435,73 @@ export default function ChatWindow({
                       <Check className="w-3.5 h-3.5 text-zinc-400" />
                     ))}
                 </div>
-              </div>
-
-              {/* Quick Actions: Reply, React, Delete (visible on hover/focus) */}
-              <div className="flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full bg-[#16181F] border border-[#232631] transition">
-                {['👍', '❤️', '😂', '😮'].map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    onClick={() =>
-                      setReactions((prev) => ({
-                        ...prev,
-                        [msg.id]: [...(prev[msg.id] || []), emoji],
-                      }))
-                    }
-                    className="text-xs hover:scale-125 transition cursor-pointer"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setReplyTo(msg)}
-                  title="Reply"
-                  className="p-1 text-[#8696a0] hover:text-white cursor-pointer"
-                >
-                  <Reply className="w-3.5 h-3.5" />
-                </button>
+                {/* Chevron trigger for WhatsApp-style dropdown */}
                 <button
                   type="button"
                   onClick={() =>
-                    setDeletedIds((prev) => new Set(prev).add(msg.id))
+                    setOpenMenuId(openMenuId === msg.id ? null : msg.id)
                   }
-                  title="Delete"
-                  className="p-1 text-[#8696a0] hover:text-red-400 cursor-pointer"
+                  className="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-black/30 text-zinc-300 opacity-0 group-hover:opacity-100 focus:opacity-100 transition cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>
+
+              {/* Floating Emoji Pill + Dropdown Menu */}
+              {openMenuId === msg.id && (
+                <div className="mt-1 z-20 flex flex-col gap-1.5">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18181B] border border-[#27272A] shadow-xl">
+                    {['👍', '❤️', '😂', '😮', '😢', '🙏'].map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => {
+                          setReactions((prev) => ({
+                            ...prev,
+                            [msg.id]: [...(prev[msg.id] || []), emoji],
+                          }));
+                          setOpenMenuId(null);
+                        }}
+                        className="text-base hover:scale-125 transition cursor-pointer"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="w-40 rounded-xl bg-[#18181B] border border-[#27272A] shadow-xl py-1 text-xs text-zinc-200">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReplyTo(msg);
+                        setOpenMenuId(null);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#27272A] cursor-pointer"
+                    >
+                      <Reply className="w-3.5 h-3.5" /> Reply
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(msg.content || '');
+                        setOpenMenuId(null);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#27272A] cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" /> Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeletedIds((prev) => new Set(prev).add(msg.id));
+                        setOpenMenuId(null);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 text-red-400 hover:bg-[#27272A] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {reactions[msg.id]?.length > 0 && (
                 <div className="flex gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-[#202c33] text-xs">
@@ -584,6 +619,42 @@ export default function ChatWindow({
           </button>
         )}
       </form>
+      {/* Photo Lightbox Viewer */}
+      {lightboxUrl && (
+        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col">
+          <div className="px-4 py-3 flex items-center justify-end gap-3">
+            <a
+              href={lightboxUrl}
+              download
+              target="_blank"
+              rel="noreferrer"
+              className="p-2 rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-white"
+              title="Download"
+            >
+              <Download className="w-5 h-5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              className="p-2 rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              title="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div
+            className="flex-1 flex items-center justify-center p-4"
+            onClick={() => setLightboxUrl(null)}
+          >
+            <img
+              src={lightboxUrl}
+              alt="Full view"
+              className="max-h-[85vh] max-w-full object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
