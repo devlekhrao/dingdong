@@ -543,100 +543,134 @@ export default function ChatWindow({
         </div>
       )}
 
-      {/* Full Emoji & Stickers Picker */}
+      {/* Floating Emoji & Stickers Popover (WhatsApp Web Style) */}
       {showEmoji && (
-        <div className="bg-[#16181F] border-t border-[#232631] p-3 space-y-2.5">
-          <div className="flex gap-2 border-b border-[#232631] pb-2">
-            <button
-              type="button"
-              onClick={() => setEmojiTab('emojis')}
-              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
-                emojiTab === 'emojis' ? 'bg-white text-black' : 'text-zinc-400'
-              }`}
-            >
-              Emojis
-            </button>
-            <button
-              type="button"
-              onClick={() => setEmojiTab('stickers')}
-              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
-                emojiTab === 'stickers' ? 'bg-white text-black' : 'text-zinc-400'
-              }`}
-            >
-              Stickers
-            </button>
-          </div>
-          {emojiTab === 'emojis' ? (
-            <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto">
-              {[
-                '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇',
-                '🙂','😉','😍','🥰','😘','😋','😛','😜','🤪','😎',
-                '🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','😢',
-                '😭','😤','😠','😡','🤯','😳','🥵','🥶','😱','😨',
-                '👍','👎','👏','🙌','🤝','🙏','❤️','🧡','💛','💚',
-                '💙','💜','🖤','🤍','💯','🔥','✨','🎉','🎊','🚀',
-              ].map((em) => (
-                <button
-                  key={em}
-                  type="button"
-                  onClick={() => setText((prev) => prev + em)}
-                  className="text-xl hover:scale-125 transition cursor-pointer"
-                >
-                  {em}
-                </button>
-              ))}
+        <div className="relative">
+          <div className="absolute bottom-2 left-3 z-30 w-80 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl p-3 space-y-2.5">
+            <div className="flex gap-2 border-b border-[#27272A] pb-2">
+              <button
+                type="button"
+                onClick={() => setEmojiTab('emojis')}
+                className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                  emojiTab === 'emojis' ? 'bg-white text-black' : 'text-zinc-400'
+                }`}
+              >
+                Emojis
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmojiTab('stickers')}
+                className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                  emojiTab === 'stickers' ? 'bg-white text-black' : 'text-zinc-400'
+                }`}
+              >
+                Stickers
+              </button>
             </div>
-          ) : (
-            <div className="flex flex-wrap gap-3 max-h-36 overflow-y-auto">
-              {['🎉', '🔥', '💯', '🚀', '❤️‍🔥', '🥳', '😎', '🙏', '👏', '😂', '🫶', '✨'].map(
-                (st) => (
+            {emojiTab === 'emojis' ? (
+              <div className="grid grid-cols-8 gap-1.5 max-h-48 overflow-y-auto">
+                {[
+                  '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇',
+                  '🙂','😉','😍','🥰','😘','😋','😛','😜','🤪','😎',
+                  '🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','😢',
+                  '😭','😤','😠','😡','🤯','😳','🥵','🥶','😱','😨',
+                  '👍','👎','👏','🙌','🤝','🙏','❤️','🧡','💛','💚',
+                  '💙','💜','🖤','🤍','💯','🔥','✨','🎉','🎊','🚀',
+                ].map((em) => (
                   <button
-                    key={st}
+                    key={em}
                     type="button"
-                    onClick={async () => {
-                      setShowEmoji(false);
-                      await onSendMessage(st);
-                    }}
-                    className="text-3xl p-1.5 rounded-xl hover:bg-[#232631] transition cursor-pointer"
+                    onClick={() => setText((prev) => prev + em)}
+                    className="text-xl p-1 rounded-lg hover:bg-[#27272A] transition cursor-pointer"
                   >
-                    {st}
+                    {em}
                   </button>
-                )
-              )}
-            </div>
-          )}
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+                {['🎉', '🔥', '💯', '🚀', '❤️‍🔥', '🥳', '😎', '🙏', '👏', '😂', '🫶', '✨'].map(
+                  (st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={async () => {
+                        setShowEmoji(false);
+                        await onSendMessage(st);
+                      }}
+                      className="text-3xl p-2 rounded-xl hover:bg-[#27272A] transition cursor-pointer"
+                    >
+                      {st}
+                    </button>
+                  )
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Attachment Menu Popover */}
+      {/* Floating Vertical Attachment Menu (WhatsApp Web Style) */}
       {showAttachMenu && (
-        <div className="px-4 py-2.5 bg-[#16181F] border-t border-[#232631] flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (fileInputRef.current) {
-                fileInputRef.current.accept = 'image/*,video/*';
-                fileInputRef.current.click();
-              }
-              setShowAttachMenu(false);
-            }}
-            className="px-3.5 py-2 rounded-xl bg-[#27272A] hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer"
-          >
-            📷 Photos &amp; Videos
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (fileInputRef.current) {
-                fileInputRef.current.accept = '*/*';
-                fileInputRef.current.click();
-              }
-              setShowAttachMenu(false);
-            }}
-            className="px-3.5 py-2 rounded-xl bg-[#27272A] hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer"
-          >
-            📄 Document
-          </button>
+        <div className="relative">
+          <div className="absolute bottom-2 left-3 z-30 w-52 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl py-1.5 text-sm text-zinc-200">
+            <button
+              type="button"
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.accept = '*/*';
+                  fileInputRef.current.removeAttribute('capture');
+                  fileInputRef.current.click();
+                }
+                setShowAttachMenu(false);
+              }}
+              className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
+            >
+              <span>📄</span> Document
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.accept = 'image/*,video/*';
+                  fileInputRef.current.removeAttribute('capture');
+                  fileInputRef.current.click();
+                }
+                setShowAttachMenu(false);
+              }}
+              className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
+            >
+              <span>🖼️</span> Photos &amp; videos
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.accept = 'image/*';
+                  fileInputRef.current.setAttribute('capture', 'environment');
+                  fileInputRef.current.click();
+                }
+                setShowAttachMenu(false);
+              }}
+              className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
+            >
+              <span>📷</span> Camera
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.accept = 'audio/*';
+                  fileInputRef.current.removeAttribute('capture');
+                  fileInputRef.current.click();
+                }
+                setShowAttachMenu(false);
+              }}
+              className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
+            >
+              <span>🎧</span> Audio
+            </button>
+          </div>
         </div>
       )}
 
