@@ -166,19 +166,19 @@ export default function Sidebar({
             <button
               onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
               title="New Chat"
-              className="w-8 h-8 rounded-full bg-white hover:bg-zinc-200 text-black flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[#00A884] hover:bg-[#06cf9c] text-white flex items-center justify-center transition cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight mt-2">
+          <h1 className="text-3xl font-bold text-[#00A884] tracking-tight mt-2">
             {nav === 'people'
               ? 'People'
               : nav === 'groups'
               ? 'Groups'
               : nav === 'calls'
               ? 'Calls'
-              : 'Chats'}
+              : 'Dingdong'}
           </h1>
         </div>
 

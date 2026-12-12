@@ -481,8 +481,8 @@ export default function ChatWindow({
                   msg.message_type === 'image' ? 'p-1.5' : 'px-3.5 py-2'
                 } ${
                   isMe
-                    ? 'bg-[#27272A] text-white rounded-br-sm'
-                    : 'bg-[#18181B] text-zinc-100 rounded-bl-sm'
+                    ? 'bg-[#005C4B] text-white rounded-br-sm'
+                    : 'bg-[#1E212B] text-zinc-100 rounded-bl-sm'
                 }`}
               >
                 {!isMe && chat.type === 'group' && (
@@ -917,7 +917,7 @@ export default function ChatWindow({
             <button
               type="submit"
               disabled={sending}
-              className="p-2 rounded-full bg-white hover:bg-zinc-200 text-black transition disabled:opacity-40 cursor-pointer"
+              className="p-2 rounded-full bg-[#00A884] hover:bg-[#06cf9c] text-white transition disabled:opacity-40 cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -929,7 +929,7 @@ export default function ChatWindow({
               className={`p-2 rounded-full transition cursor-pointer ${
                 recording
                   ? 'bg-red-600 text-white animate-pulse'
-                  : 'text-zinc-300 hover:text-white hover:bg-[#2A2E3B]'
+                  : 'bg-[#00A884] text-white hover:bg-[#06cf9c]'
               }`}
             >
               {recording ? (
