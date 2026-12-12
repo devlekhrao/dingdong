@@ -23,7 +23,15 @@ import {
   requestNotificationPermission,
   showAppNotification,
 } from '@/lib/notifications';
-import { MessageCircle, Loader2 } from 'lucide-react';
+import {
+  MessageCircle,
+  Loader2,
+  Phone,
+  Users,
+  UserSearch,
+  User,
+  LogOut,
+} from 'lucide-react';
 
 export default function DingdongHome() {
   const [currentUser, setCurrentUser] = useState<Profile | null>(null);
@@ -489,14 +497,58 @@ export default function DingdongHome() {
     <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-slate-950 flex text-slate-100">
       {showSettings ? (
         <div className="flex-1 flex h-full">
-          <div className="hidden md:flex w-[60px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
-            <button
-              onClick={() => setShowSettings(false)}
-              title="Back to Chats"
-              className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
-            >
-              <MessageCircle className="w-5 h-5" />
-            </button>
+          <div className="hidden md:flex w-[68px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
+            <div className="flex flex-col items-center gap-2.5 w-full px-2">
+              <img
+                src="/logo-dark.svg"
+                alt="Dingdong"
+                className="w-8 h-8 mb-1 opacity-90"
+              />
+              <button
+                onClick={() => setShowSettings(false)}
+                title="Chats"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+              >
+                <MessageCircle className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setShowSettings(false)}
+                title="Calls"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+              >
+                <Phone className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setShowSettings(false)}
+                title="Groups"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+              >
+                <Users className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setShowSettings(false)}
+                title="People"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+              >
+                <UserSearch className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex flex-col items-center gap-2 border-t border-[#232631] pt-3 w-full px-2">
+              <button
+                onClick={() => setShowSettings(true)}
+                title="Profile & Settings"
+                className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center text-xs font-bold overflow-hidden cursor-pointer"
+              >
+                <User className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleSignOut}
+                title="Sign Out"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-red-400 transition cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <SettingsView
             currentUser={currentUser}
