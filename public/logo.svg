@@ -1,12 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="ddNew" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#8B5CF6"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="url(#ddNew)"/>
-  <path d="M20 18H31C39.8366 18 47 24.268 47 32C47 39.732 39.8366 46 31 46H20V18Z" stroke="white" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="31" cy="32" r="5" fill="white"/>
-  <path d="M51 22C53.5 24.5 55 28 55 32C55 36 53.5 39.5 51 42" stroke="white" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Back "D" (Dong - subtle grey echo) -->
+  <path d="M24 14H34C43.9411 14 52 22.0589 52 32C52 41.9411 43.9411 50 34 50H24V14Z" stroke="#6B7280" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Front "D" (Ding - crisp light grey/white) -->
+  <path d="M12 18H22C30.8366 18 38 24.268 38 32C38 39.732 30.8366 46 22 46H12V18Z" stroke="#E5E7EB" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Chime dot -->
+  <circle cx="23" cy="32" r="3.5" fill="#9CA3AF"/>
 </svg>
