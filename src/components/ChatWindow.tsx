@@ -264,12 +264,20 @@ export default function ChatWindow({
             </button>
           )}
           <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold shrink-0 ${
-              chat.type === 'group' ? 'bg-indigo-600' : 'bg-emerald-700'
+            className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold shrink-0 overflow-hidden ${
+              chat.type === 'group' ? 'bg-[#27272A]' : 'bg-[#27272A]'
             }`}
           >
             {chat.type === 'group' ? (
-              <Users className="w-5 h-5" />
+              <Users className="w-5 h-5 text-zinc-300" />
+            ) : otherUser?.avatar_url ? (
+              <img
+                src={otherUser.avatar_url}
+                alt={title}
+                className="w-full h-full object-cover"
+              />
+            ) : title.startsWith('+') ? (
+              <Users className="w-5 h-5 text-zinc-400" />
             ) : (
               title.charAt(0).toUpperCase()
             )}
@@ -282,7 +290,7 @@ export default function ChatWindow({
             <h2 className="font-semibold text-white truncate text-sm hover:underline">
               {title}
             </h2>
-            <p className="text-xs text-emerald-400 truncate">
+            <p className="text-xs text-zinc-400 truncate">
               {typingUsers.length > 0
                 ? `${typingUsers.join(', ')} typing...`
                 : subtitle}
