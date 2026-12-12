@@ -28,6 +28,10 @@ import {
   Camera,
   Headphones,
   Info,
+  Search,
+  Pin,
+  Pencil,
+  MessageSquare,
 } from 'lucide-react';
 import ContactProfileView from '@/components/ContactProfileView';
 
@@ -63,6 +67,15 @@ export default function ChatWindow({
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [roomSearch, setRoomSearch] = useState('');
+  const [pinnedMsg, setPinnedMsg] = useState<Message | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editedText, setEditedText] = useState<Record<string, string>>({});
+  const [editDraft, setEditDraft] = useState('');
+  const [threadParent, setThreadParent] = useState<Message | null>(null);
+  const [threadReplies, setThreadReplies] = useState<Record<string, string[]>>({});
+  const [threadInput, setThreadInput] = useState('');
   const [emojiTab, setEmojiTab] = useState<'emojis' | 'stickers' | 'gifs'>('emojis');
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -332,6 +345,17 @@ export default function ChatWindow({
             <Video className="w-5 h-5" />
           </button>
           <button
+            onClick={() => setShowSearch((v) => !v)}
+            title="Search Messages"
+            className={`p-2 rounded-lg transition cursor-pointer ${
+              showSearch
+                ? 'bg-white text-black'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+            }`}
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          <button
             onClick={() => setShowRightPanel((v) => !v)}
             title="Room Info"
             className={`p-2 rounded-lg transition cursor-pointer ${
@@ -345,6 +369,46 @@ export default function ChatWindow({
         </div>
       </header>
 
+      {/* In-Room Search Bar */}
+      {showSearch && (
+        <div className="px-4 py-2 bg-[#111318] border-b border-[#232631] flex items-center gap-2">
+          <Search className="w-4 h-4 text-zinc-400" />
+          <input
+            type="text"
+            value={roomSearch}
+            onChange={(e) => setRoomSearch(e.target.value)}
+            placeholder="Search in this room..."
+            className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+          />
+          {roomSearch && (
+            <button
+              type="button"
+              onClick={() => setRoomSearch('')}
+              className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Pinned Message Banner */}
+      {pinnedMsg && (
+        <div className="px-4 py-2 bg-[#16181F] border-b border-[#232631] flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <Pin className="w-3.5 h-3.5 text-white shrink-0" />
+            <span className="text-zinc-300 truncate">{pinnedMsg.content}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPinnedMsg(null)}
+            className="text-zinc-500 hover:text-white cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Messages */}
       <div
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-2.5"
@@ -354,7 +418,13 @@ export default function ChatWindow({
           backgroundSize: '20px 20px',
         }}
       >
-        {messages.map((msg) => {
+        {messages
+          .filter(
+            (m) =>
+              !roomSearch.trim() ||
+              m.content.toLowerCase().includes(roomSearch.toLowerCase())
+          )
+          .map((msg) => {
           const isMe = msg.sender_id === currentUser.id;
           if (msg.message_type === 'system') {
             if (showProfile && otherUser) {
@@ -444,7 +514,33 @@ export default function ChatWindow({
                 )}
 
                 {msg.content && msg.message_type === 'text' && (
-                  <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                  editingId === msg.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        className="px-2 py-1 rounded bg-black/40 text-white text-xs focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditedText((prev) => ({ ...prev, [msg.id]: editDraft }));
+                          setEditingId(null);
+                        }}
+                        className="text-xs text-white font-semibold cursor-pointer"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="whitespace-pre-wrap break-words">
+                      {editedText[msg.id] ?? msg.content}
+                      {editedText[msg.id] && (
+                        <span className="text-[10px] text-zinc-400 ml-1">(edited)</span>
+                      )}
+                    </p>
+                  )
                 )}
 
                 <div className="flex items-center justify-end gap-1 mt-1">
@@ -507,6 +603,39 @@ export default function ChatWindow({
                     >
                       <Reply className="w-3.5 h-3.5" /> Reply
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPinnedMsg(msg);
+                        setOpenMenuId(null);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#27272A] cursor-pointer"
+                    >
+                      <Pin className="w-3.5 h-3.5" /> Pin
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setThreadParent(msg);
+                        setOpenMenuId(null);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#27272A] cursor-pointer"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" /> Thread
+                    </button>
+                    {isMe && msg.message_type === 'text' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(msg.id);
+                          setEditDraft(editedText[msg.id] ?? msg.content);
+                          setOpenMenuId(null);
+                        }}
+                        className="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#27272A] cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -839,6 +968,67 @@ export default function ChatWindow({
         </div>
       )}
       </div>
+
+      {/* Element-Style Thread Side Panel */}
+      {threadParent && (
+        <aside className="hidden lg:flex w-80 bg-[#111318] border-l border-[#232631] flex-col h-full p-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#232631]">
+            <h3 className="text-sm font-semibold text-white">Thread</h3>
+            <button
+              type="button"
+              onClick={() => setThreadParent(null)}
+              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="py-3 border-b border-[#232631] text-xs text-zinc-300">
+            <p className="font-semibold text-white mb-1">
+              {threadParent.sender?.display_name || 'Message'}
+            </p>
+            <p>{threadParent.content}</p>
+          </div>
+          <div className="flex-1 overflow-y-auto py-3 space-y-2">
+            {(threadReplies[threadParent.id] || []).map((rep, idx) => (
+              <div
+                key={idx}
+                className="p-2.5 rounded-xl bg-[#18181B] text-xs text-zinc-200"
+              >
+                {rep}
+              </div>
+            ))}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!threadInput.trim()) return;
+              setThreadReplies((prev) => ({
+                ...prev,
+                [threadParent.id]: [
+                  ...(prev[threadParent.id] || []),
+                  threadInput.trim(),
+                ],
+              }));
+              setThreadInput('');
+            }}
+            className="flex gap-2 pt-2 border-t border-[#232631]"
+          >
+            <input
+              type="text"
+              value={threadInput}
+              onChange={(e) => setThreadInput(e.target.value)}
+              placeholder="Reply in thread..."
+              className="flex-1 px-3 py-2 rounded-full bg-[#1E212B] text-xs text-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="px-3 py-2 rounded-full bg-white text-black text-xs font-semibold cursor-pointer"
+            >
+              Send
+            </button>
+          </form>
+        </aside>
+      )}
 
       {/* Element-Style Right Room Info Panel */}
       {showRightPanel && (
