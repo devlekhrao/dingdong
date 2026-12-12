@@ -313,7 +313,14 @@ export default function ChatWindow({
       </header>
 
       {/* Messages */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
+      <div
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-2.5"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
+      >
         {messages.map((msg) => {
           const isMe = msg.sender_id === currentUser.id;
           if (msg.message_type === 'system') {
