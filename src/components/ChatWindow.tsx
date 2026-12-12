@@ -93,21 +93,7 @@ export default function ChatWindow({
       })
       .subscribe();
 
-    if (showProfile && otherUser) {
-    return (
-      <ContactProfileView
-        profile={otherUser}
-        messages={messages}
-        onBack={() => setShowProfile(false)}
-        onStartCall={(type) => {
-          setShowProfile(false);
-          onStartCall(type);
-        }}
-      />
-    );
-  }
-
-  return () => {
+    return () => {
       supabase.removeChannel(channel);
     };
   }, [chat.id, currentUser.id]);
@@ -210,6 +196,20 @@ export default function ChatWindow({
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
+
+  if (showProfile && otherUser) {
+    return (
+      <ContactProfileView
+        profile={otherUser}
+        messages={messages}
+        onBack={() => setShowProfile(false)}
+        onStartCall={(type) => {
+          setShowProfile(false);
+          onStartCall(type);
+        }}
+      />
+    );
+  }
 
   if (showProfile && otherUser) {
     return (
