@@ -17,6 +17,7 @@ import {
   Square,
   Reply,
   Trash2,
+  Check,
   CheckCheck,
   X,
 } from 'lucide-react';
@@ -49,6 +50,7 @@ export default function ChatWindow({
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [reactions, setReactions] = useState<Record<string, string[]>>({});
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
+  const [readByOther, setReadByOther] = useState<boolean>(false);
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -78,7 +80,7 @@ export default function ChatWindow({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
 
-  // Typing indicator channel
+  // Typing indicator & real read receipt channel
   useEffect(() => {
     const channel = supabase.channel(`typing:${chat.id}`);
     channel
@@ -91,12 +93,25 @@ export default function ChatWindow({
           setTypingUsers((prev) => prev.filter((n) => n !== payload.name));
         }, 2500);
       })
-      .subscribe();
+      .on('broadcast', { event: 'read_receipt' }, ({ payload }) => {
+        if (payload.userId !== currentUser.id) {
+          setReadByOther(true);
+        }
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          channel.send({
+            type: 'broadcast',
+            event: 'read_receipt',
+            payload: { userId: currentUser.id },
+          });
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [chat.id, currentUser.id]);
+  }, [chat.id, currentUser.id, messages.length]);
 
   const broadcastTyping = () => {
     if (typingTimeoutRef.current) return;
@@ -386,7 +401,12 @@ export default function ChatWindow({
                       minute: '2-digit',
                     })}
                   </span>
-                  {isMe && <CheckCheck className="w-3.5 h-3.5 text-sky-400" />}
+                  {isMe &&
+                    (readByOther ? (
+                      <CheckCheck className="w-3.5 h-3.5 text-white" />
+                    ) : (
+                      <Check className="w-3.5 h-3.5 text-zinc-400" />
+                    ))}
                 </div>
               </div>
 
@@ -524,7 +544,7 @@ export default function ChatWindow({
           <button
             type="submit"
             disabled={sending}
-            className="p-2.5 rounded-2xl bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] transition disabled:opacity-40 cursor-pointer"
+            className="p-2.5 rounded-2xl bg-white hover:bg-zinc-200 text-black transition disabled:opacity-40 cursor-pointer"
           >
             <Send className="w-5 h-5" />
           </button>
@@ -536,7 +556,7 @@ export default function ChatWindow({
             className={`p-2.5 rounded-2xl transition cursor-pointer ${
               recording
                 ? 'bg-red-600 text-white animate-pulse'
-                : 'bg-[#00a884] text-[#111b21] hover:bg-[#06cf9c]'
+                : 'bg-white text-black hover:bg-zinc-200'
             }`}
           >
             {recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
