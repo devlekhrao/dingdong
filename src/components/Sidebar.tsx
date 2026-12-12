@@ -85,49 +85,57 @@ export default function Sidebar({
           <button
             onClick={() => setNav('chats')}
             title="Chats"
-            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
-              nav === 'chats'
-                ? 'bg-[#00A884] text-white shadow-md'
-                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
-            }`}
+            className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <MessageSquare className="w-5 h-5" />
+            <MessageSquare
+              className={`w-5 h-5 ${
+                nav === 'chats'
+                  ? 'fill-[#00A884] text-[#00A884]'
+                  : 'text-[#8E95A5]'
+              }`}
+            />
           </button>
 
           <button
             onClick={() => setNav('calls')}
             title="Calls"
-            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
-              nav === 'calls'
-                ? 'bg-[#00A884] text-white shadow-md'
-                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
-            }`}
+            className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <PhoneCall className="w-5 h-5" />
+            <Phone
+              className={`w-5 h-5 ${
+                nav === 'calls'
+                  ? 'fill-[#00A884] text-[#00A884]'
+                  : 'text-[#8E95A5]'
+              }`}
+            />
           </button>
 
           <button
             onClick={() => setNav('groups')}
             title="Groups"
-            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
-              nav === 'groups'
-                ? 'bg-[#00A884] text-white shadow-md'
-                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
-            }`}
+            className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <UsersRound className="w-5 h-5" />
+            <UsersRound
+              className={`w-5 h-5 ${
+                nav === 'groups'
+                  ? 'fill-[#00A884] text-[#00A884]'
+                  : 'text-[#8E95A5]'
+              }`}
+            />
           </button>
 
           <button
             onClick={() => setNav('people')}
             title="People"
-            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
-              nav === 'people'
-                ? 'bg-[#00A884] text-white shadow-md'
-                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
-            }`}
+            className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <Contact className="w-5 h-5" />
+            <Contact
+              className={`w-5 h-5 ${
+                nav === 'people'
+                  ? 'fill-[#00A884] text-[#00A884]'
+                  : 'text-[#8E95A5]'
+              }`}
+            />
           </button>
         </div>
 
