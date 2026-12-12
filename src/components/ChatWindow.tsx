@@ -23,6 +23,10 @@ import {
   ChevronDown,
   Copy,
   Download,
+  FileText,
+  Image as ImageIcon,
+  Camera,
+  Headphones,
 } from 'lucide-react';
 import ContactProfileView from '@/components/ContactProfileView';
 
@@ -57,7 +61,7 @@ export default function ChatWindow({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
-  const [emojiTab, setEmojiTab] = useState<'emojis' | 'stickers'>('emojis');
+  const [emojiTab, setEmojiTab] = useState<'emojis' | 'stickers' | 'gifs'>('emojis');
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -543,10 +547,10 @@ export default function ChatWindow({
         </div>
       )}
 
-      {/* Floating Emoji & Stickers Popover (WhatsApp Web Style) */}
+      {/* Floating Emoji, Stickers & GIFs Popover */}
       {showEmoji && (
         <div className="relative">
-          <div className="absolute bottom-2 left-3 z-30 w-80 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl p-3 space-y-2.5">
+          <div className="absolute bottom-1 left-3 z-30 w-80 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl p-3 space-y-2.5">
             <div className="flex gap-2 border-b border-[#27272A] pb-2">
               <button
                 type="button"
@@ -565,6 +569,15 @@ export default function ChatWindow({
                 }`}
               >
                 Stickers
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmojiTab('gifs')}
+                className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                  emojiTab === 'gifs' ? 'bg-white text-black' : 'text-zinc-400'
+                }`}
+              >
+                GIFs
               </button>
             </div>
             {emojiTab === 'emojis' ? (
@@ -587,7 +600,7 @@ export default function ChatWindow({
                   </button>
                 ))}
               </div>
-            ) : (
+            ) : emojiTab === 'stickers' ? (
               <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
                 {['🎉', '🔥', '💯', '🚀', '❤️‍🔥', '🥳', '😎', '🙏', '👏', '😂', '🫶', '✨'].map(
                   (st) => (
@@ -605,15 +618,36 @@ export default function ChatWindow({
                   )
                 )}
               </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                {[
+                  'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
+                  'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+                  'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif',
+                  'https://media.giphy.com/media/xT5LMHxhOfscxPfIfm/giphy.gif',
+                ].map((gifUrl) => (
+                  <button
+                    key={gifUrl}
+                    type="button"
+                    onClick={async () => {
+                      setShowEmoji(false);
+                      await onSendMessage('', gifUrl, 'image');
+                    }}
+                    className="rounded-xl overflow-hidden hover:opacity-80 transition cursor-pointer"
+                  >
+                    <img src={gifUrl} alt="GIF" className="w-full h-20 object-cover" />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Floating Vertical Attachment Menu (WhatsApp Web Style) */}
+      {/* Floating Vertical Attachment Menu (SVG Icons) */}
       {showAttachMenu && (
         <div className="relative">
-          <div className="absolute bottom-2 left-3 z-30 w-52 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl py-1.5 text-sm text-zinc-200">
+          <div className="absolute bottom-1 left-3 z-30 w-52 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-2xl py-1.5 text-sm text-zinc-200">
             <button
               type="button"
               onClick={() => {
@@ -626,7 +660,7 @@ export default function ChatWindow({
               }}
               className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
             >
-              <span>📄</span> Document
+              <FileText className="w-4 h-4 text-zinc-400" /> Document
             </button>
             <button
               type="button"
@@ -640,7 +674,7 @@ export default function ChatWindow({
               }}
               className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
             >
-              <span>🖼️</span> Photos &amp; videos
+              <ImageIcon className="w-4 h-4 text-zinc-400" /> Photos &amp; videos
             </button>
             <button
               type="button"
@@ -654,7 +688,7 @@ export default function ChatWindow({
               }}
               className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
             >
-              <span>📷</span> Camera
+              <Camera className="w-4 h-4 text-zinc-400" /> Camera
             </button>
             <button
               type="button"
@@ -668,7 +702,7 @@ export default function ChatWindow({
               }}
               className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#27272A] transition cursor-pointer text-left"
             >
-              <span>🎧</span> Audio
+              <Headphones className="w-4 h-4 text-zinc-400" /> Audio
             </button>
           </div>
         </div>
@@ -688,7 +722,10 @@ export default function ChatWindow({
           />
           <button
             type="button"
-            onClick={() => setShowAttachMenu((v) => !v)}
+            onClick={() => {
+              setShowEmoji(false);
+              setShowAttachMenu((v) => !v);
+            }}
             disabled={uploading}
             title="Add attachment"
             className="p-2 rounded-full text-zinc-300 hover:text-white hover:bg-[#2A2E3B] transition cursor-pointer"
@@ -702,7 +739,10 @@ export default function ChatWindow({
 
           <button
             type="button"
-            onClick={() => setShowEmoji((v) => !v)}
+            onClick={() => {
+              setShowAttachMenu(false);
+              setShowEmoji((v) => !v);
+            }}
             title="Emoji"
             className="p-2 rounded-full text-zinc-300 hover:text-white hover:bg-[#2A2E3B] transition cursor-pointer"
           >
