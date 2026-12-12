@@ -11,7 +11,8 @@ import {
   MessageCircle,
   Phone,
   Video,
-  Image as ImageIcon,
+  UserSearch,
+  User,
   MoreHorizontal,
   Settings,
 } from 'lucide-react';
@@ -119,7 +120,7 @@ export default function Sidebar({
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <ImageIcon className="w-5 h-5" />
+            <UserSearch className="w-5 h-5" />
           </button>
         </div>
 
@@ -135,9 +136,19 @@ export default function Sidebar({
           <button
             onClick={onOpenSettings}
             title={currentUser.display_name}
-            className="w-9 h-9 rounded-full bg-[#6366F1] flex items-center justify-center text-white text-xs font-bold cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#232631] border border-[#343848] flex items-center justify-center text-white text-xs font-bold overflow-hidden cursor-pointer"
           >
-            {currentUser.display_name.charAt(0).toUpperCase()}
+            {currentUser.avatar_url ? (
+              <img
+                src={currentUser.avatar_url}
+                alt={currentUser.display_name}
+                className="w-full h-full object-cover"
+              />
+            ) : currentUser.display_name.startsWith('+') ? (
+              <User className="w-4 h-4 text-[#818CF8]" />
+            ) : (
+              currentUser.display_name.charAt(0).toUpperCase()
+            )}
           </button>
           <button
             onClick={onSignOut}
