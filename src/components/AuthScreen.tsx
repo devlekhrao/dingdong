@@ -136,9 +136,9 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       <div className="hidden lg:flex bg-white text-slate-900 flex-col items-center justify-center p-14 border-r border-slate-200">
         <div className="max-w-md w-full flex flex-col items-center text-center">
           <img
-            src="/logo.svg"
+            src="/logo-light.svg"
             alt="Dingdong"
-            className="w-24 h-24 rounded-3xl shadow-xl mb-5"
+            className="w-24 h-24 mb-5"
           />
           <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
             Dingdong
@@ -175,7 +175,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       <div className="bg-black flex items-center justify-center p-6 lg:p-12">
         <div className="w-full max-w-md bg-[#111111] border border-[#222222] rounded-3xl shadow-2xl p-8 text-slate-100">
           <div className="flex lg:hidden items-center gap-3 mb-5">
-            <img src="/logo.svg" alt="Dingdong" className="w-10 h-10" />
+            <img src="/logo-dark.svg" alt="Dingdong" className="w-10 h-10" />
             <span className="text-xl font-bold text-white">Dingdong</span>
           </div>
           <h2 className="text-2xl font-bold text-white">Sign in to Dingdong</h2>

@@ -519,9 +519,9 @@ export default function DingdongHome() {
           <div />
           <div className="flex flex-col items-center">
             <img
-              src="/logo.svg"
+              src="/logo-dark.svg"
               alt="Dingdong"
-              className="w-20 h-20 rounded-2xl mb-4 opacity-80"
+              className="w-20 h-20 mb-4 opacity-80"
             />
             <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
             <p className="text-[#8696a0] text-xs mt-1">
