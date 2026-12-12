@@ -378,12 +378,19 @@ export default function ChatWindow({
                 {msg.message_type === 'file' && msg.media_url && (
                   msg.media_url.endsWith('.webm') ? (
                     <audio controls src={msg.media_url} className="max-w-full mb-1" />
+                  ) : /\.(mp4|mov|m4v)(\?|$)/i.test(msg.media_url) ? (
+                    <video
+                      controls
+                      playsInline
+                      src={msg.media_url}
+                      className="rounded-lg max-h-64 w-full mb-1.5"
+                    />
                   ) : (
                     <a
                       href={msg.media_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline text-emerald-300 block mb-1"
+                      className="underline text-zinc-300 block mb-1"
                     >
                       📎 {msg.content || 'Download file'}
                     </a>
@@ -477,10 +484,10 @@ export default function ChatWindow({
         </div>
       )}
 
-      {/* Quick Emoji Picker */}
+      {/* Quick Emoji & Sticker Picker */}
       {showEmoji && (
-        <div className="px-4 py-2 bg-[#202c33] border-t border-[#2a3942] flex flex-wrap gap-2">
-          {['😀', '😂', '❤️', '👍', '🔥', '🎉', '🙏', '😮', '😢', '👏'].map(
+        <div className="px-4 py-2.5 bg-[#16181F] border-t border-[#232631] flex flex-wrap gap-2.5">
+          {['😀', '😂', '❤️', '👍', '🔥', '🎉', '🙏', '😮', '😢', '👏', '🥳', '💯', '🤝', '✨'].map(
             (em) => (
               <button
                 key={em}
