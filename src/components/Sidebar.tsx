@@ -124,18 +124,11 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Bottom Settings, Profile & Sign Out */}
+        {/* Bottom Profile & Sign Out */}
         <div className="flex flex-col items-center gap-2 border-t border-[#232631] pt-3 w-full px-2">
           <button
             onClick={onOpenSettings}
-            title="Settings"
-            className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
-          >
-            <Settings className="w-5 h-5" />
-          </button>
-          <button
-            onClick={onOpenSettings}
-            title={currentUser.display_name}
+            title="Profile & Settings"
             className="w-9 h-9 rounded-full bg-[#232631] border border-[#343848] flex items-center justify-center text-white text-xs font-bold overflow-hidden cursor-pointer"
           >
             {currentUser.avatar_url ? (

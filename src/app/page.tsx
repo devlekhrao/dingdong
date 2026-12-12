@@ -451,88 +451,105 @@ export default function DingdongHome() {
 
   return (
     <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-slate-950 flex text-slate-100">
-      <div
-        className={`${
-          activeChat || showSettings ? 'hidden md:flex' : 'flex'
-        } w-full md:w-auto h-full`}
-      >
-        <Sidebar
-          currentUser={currentUser}
-          chats={chats}
-          allUsers={allUsers}
-          activeChatId={activeChatId}
-          onSelectChat={(id) => {
-            setShowSettings(false);
-            setActiveChatId(id);
-          }}
-          onStartDirectChat={(user) => {
-            setShowSettings(false);
-            handleStartDirectChat(user);
-          }}
-          onStartCallFromList={(chat, callType) => {
-            const name =
-              chat.type === 'group'
-                ? chat.name || 'Group'
-                : chat.members?.find((m) => m.id !== currentUser.id)
-                    ?.display_name || 'Direct Chat';
-            setActiveCall({
-              chatId: chat.id,
-              callType,
-              isIncoming: false,
-              remoteName: name,
-            });
-          }}
-          onOpenCreateGroup={() => setShowCreateGroup(true)}
-          onOpenSettings={() => setShowSettings(true)}
-          onSignOut={handleSignOut}
-        />
-      </div>
-
       {showSettings ? (
-        <SettingsView
-          currentUser={currentUser}
-          e2eeEnabled={e2eeEnabled}
-          onToggleE2ee={setE2eeEnabled}
-          onProfileUpdated={(updated) => setCurrentUser(updated)}
-          onSignOut={handleSignOut}
-          onBack={() => setShowSettings(false)}
-        />
-      ) : activeChat ? (
-        <ChatWindow
-          currentUser={currentUser}
-          chat={activeChat}
-          messages={messages}
-          onSendMessage={handleSendMessage}
-          onStartCall={(callType) =>
-            setActiveCall({
-              chatId: activeChat.id,
-              callType,
-              isIncoming: false,
-              remoteName: activeChatTitle,
-            })
-          }
-          onOpenInvite={() => setShowInvite(true)}
-          onBack={() => setActiveChatId(null)}
-        />
-      ) : (
-        <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0b141a] text-center p-8">
-          <div />
-          <div className="flex flex-col items-center">
-            <img
-              src="/logo-dark.svg"
-              alt="Dingdong"
-              className="w-20 h-20 mb-4 opacity-80"
-            />
-            <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
-            <p className="text-[#8696a0] text-xs mt-1">
-              Fast, free real-time chat, groups &amp; HD calls
-            </p>
+        <div className="flex-1 flex h-full">
+          <div className="hidden md:flex w-[60px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
+            <button
+              onClick={() => setShowSettings(false)}
+              title="Back to Chats"
+              className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </button>
           </div>
-          <p className="text-xs text-[#8E95A5]">
-            Your personal messages are{' '}
-            <span className="text-white font-medium">end-to-end encrypted</span>
-          </p>
+          <SettingsView
+            currentUser={currentUser}
+            e2eeEnabled={e2eeEnabled}
+            onToggleE2ee={setE2eeEnabled}
+            onProfileUpdated={(updated) => setCurrentUser(updated)}
+            onSignOut={handleSignOut}
+            onBack={() => setShowSettings(false)}
+          />
         </div>
+      ) : (
+        <>
+          <div
+            className={`${
+              activeChat ? 'hidden md:flex' : 'flex'
+            } w-full md:w-auto h-full`}
+          >
+            <Sidebar
+              currentUser={currentUser}
+              chats={chats}
+              allUsers={allUsers}
+              activeChatId={activeChatId}
+              onSelectChat={(id) => {
+                setShowSettings(false);
+                setActiveChatId(id);
+              }}
+              onStartDirectChat={(user) => {
+                setShowSettings(false);
+                handleStartDirectChat(user);
+              }}
+              onStartCallFromList={(chat, callType) => {
+                const name =
+                  chat.type === 'group'
+                    ? chat.name || 'Group'
+                    : chat.members?.find((m) => m.id !== currentUser.id)
+                        ?.display_name || 'Direct Chat';
+                setActiveCall({
+                  chatId: chat.id,
+                  callType,
+                  isIncoming: false,
+                  remoteName: name,
+                });
+              }}
+              onOpenCreateGroup={() => setShowCreateGroup(true)}
+              onOpenSettings={() => setShowSettings(true)}
+              onSignOut={handleSignOut}
+            />
+          </div>
+
+          {activeChat ? (
+            <ChatWindow
+              currentUser={currentUser}
+              chat={activeChat}
+              messages={messages}
+              onSendMessage={handleSendMessage}
+              onStartCall={(callType) =>
+                setActiveCall({
+                  chatId: activeChat.id,
+                  callType,
+                  isIncoming: false,
+                  remoteName: activeChatTitle,
+                })
+              }
+              onOpenInvite={() => setShowInvite(true)}
+              onBack={() => setActiveChatId(null)}
+            />
+          ) : (
+            <div className="hidden md:flex flex-1 flex-col items-center justify-between bg-[#0b141a] text-center p-8">
+              <div />
+              <div className="flex flex-col items-center">
+                <img
+                  src="/logo-dark.svg"
+                  alt="Dingdong"
+                  className="w-20 h-20 mb-4 opacity-80"
+                />
+                <h2 className="text-2xl font-light text-[#e9edef]">Dingdong</h2>
+                <p className="text-[#8696a0] text-xs mt-1">
+                  Fast, free real-time chat, groups &amp; HD calls
+                </p>
+              </div>
+              <p className="text-xs text-[#8E95A5]">
+                Your personal messages are{' '}
+                <span className="text-white font-medium">
+                  end-to-end encrypted
+                </span>
+              </p>
+            </div>
+          )}
+        </>
       )}
 
       {showCreateGroup && (
