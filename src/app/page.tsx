@@ -215,6 +215,42 @@ export default function DingdongHome() {
     }
   }, [loadChatsAndUsers, currentUser]);
 
+  // Real-time online / away presence
+  useEffect(() => {
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    const setPresence = (online: boolean) => {
+      supabase
+        .from('profiles')
+        .update({ is_online: online, last_seen: new Date().toISOString() })
+        .eq('id', currentUser.id)
+        .then(() => {});
+    };
+
+    const onVis = () => setPresence(document.visibilityState === 'visible');
+    const onUnload = () => setPresence(false);
+
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('beforeunload', onUnload);
+
+    const profileSub = supabase
+      .channel('profiles-presence')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'profiles' },
+        () => {
+          loadChatsAndUsers();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('beforeunload', onUnload);
+      supabase.removeChannel(profileSub);
+    };
+  }, [currentUser, loadChatsAndUsers]);
+
   // Load messages for active chat & subscribe to realtime
   useEffect(() => {
     if (!activeChatId || !isSupabaseConfigured) {

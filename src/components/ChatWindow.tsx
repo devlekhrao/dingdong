@@ -74,6 +74,11 @@ export default function ChatWindow({
       ? `${chat.members?.length || 1} members`
       : otherUser?.is_online
       ? 'Online'
+      : otherUser?.last_seen
+      ? `Last seen ${new Date(otherUser.last_seen).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`
       : 'Offline';
 
   useEffect(() => {
@@ -410,7 +415,9 @@ export default function ChatWindow({
                   </span>
                   {isMe &&
                     (readByOther ? (
-                      <CheckCheck className="w-3.5 h-3.5 text-white" />
+                      <CheckCheck className="w-3.5 h-3.5 text-sky-400" />
+                    ) : otherUser?.is_online ? (
+                      <CheckCheck className="w-3.5 h-3.5 text-zinc-400" />
                     ) : (
                       <Check className="w-3.5 h-3.5 text-zinc-400" />
                     ))}
@@ -418,7 +425,7 @@ export default function ChatWindow({
               </div>
 
               {/* Quick Actions: Reply, React, Delete */}
-              <div className="hidden group-hover:flex items-center gap-1 mt-1 px-1">
+              <div className="flex opacity-60 group-hover:opacity-100 items-center gap-1.5 mt-1 px-1 transition">
                 {['👍', '❤️', '😂', '😮'].map((emoji) => (
                   <button
                     key={emoji}
