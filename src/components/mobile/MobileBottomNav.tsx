@@ -39,7 +39,7 @@ export default function MobileBottomNav({
         <button
           onClick={() => onSelectTab('groups')}
           className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium transition cursor-pointer ${
-            activeTab === 'groups' ? 'text-[#00a884]' : 'text-[#8696a0]'
+            activeTab === 'groups' ? 'text-white' : 'text-[#8696a0]'
           }`}
         >
           <Users className="w-5 h-5" />
@@ -49,7 +49,7 @@ export default function MobileBottomNav({
         <button
           onClick={() => onSelectTab('people')}
           className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium transition cursor-pointer ${
-            activeTab === 'people' ? 'text-[#00a884]' : 'text-[#8696a0]'
+            activeTab === 'people' ? 'text-white' : 'text-[#8696a0]'
           }`}
         >
           <UserSearch className="w-5 h-5" />
@@ -59,7 +59,7 @@ export default function MobileBottomNav({
         <button
           onClick={() => onSelectTab('calls')}
           className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium transition cursor-pointer ${
-            activeTab === 'calls' ? 'text-[#00a884]' : 'text-[#8696a0]'
+            activeTab === 'calls' ? 'text-white' : 'text-[#8696a0]'
           }`}
         >
           <PhoneCall className="w-5 h-5" />

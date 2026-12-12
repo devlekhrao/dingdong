@@ -47,7 +47,7 @@ export default function ContactProfileView({
               className="w-24 h-24 rounded-full object-cover mb-3"
             />
           ) : (
-            <div className="w-24 h-24 rounded-full bg-[#00a884] flex items-center justify-center text-white text-3xl font-bold mb-3">
+            <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center text-white text-3xl font-bold mb-3">
               {profile.display_name.charAt(0).toUpperCase()}
             </div>
           )}
@@ -60,13 +60,13 @@ export default function ContactProfileView({
           <div className="flex items-center gap-3 mt-5">
             <button
               onClick={() => onStartCall('audio')}
-              className="px-5 py-2.5 rounded-full bg-[#2a3942] hover:bg-[#00a884] hover:text-[#111b21] text-sm font-medium flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#2a3942] hover:bg-white hover:text-[#111b21] text-sm font-medium flex items-center gap-2 transition cursor-pointer"
             >
               <Phone className="w-4 h-4" /> Audio
             </button>
             <button
               onClick={() => onStartCall('video')}
-              className="px-5 py-2.5 rounded-full bg-[#2a3942] hover:bg-[#00a884] hover:text-[#111b21] text-sm font-medium flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#2a3942] hover:bg-white hover:text-[#111b21] text-sm font-medium flex items-center gap-2 transition cursor-pointer"
             >
               <Video className="w-4 h-4" /> Video
             </button>
@@ -80,7 +80,7 @@ export default function ContactProfileView({
               onClick={() => setTab('media')}
               className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                 tab === 'media'
-                  ? 'text-[#00a884] border-b-2 border-[#00a884]'
+                  ? 'text-white border-b-2 border-white'
                   : 'text-[#8696a0]'
               }`}
             >
@@ -90,7 +90,7 @@ export default function ContactProfileView({
               onClick={() => setTab('docs')}
               className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                 tab === 'docs'
-                  ? 'text-[#00a884] border-b-2 border-[#00a884]'
+                  ? 'text-white border-b-2 border-white'
                   : 'text-[#8696a0]'
               }`}
             >
@@ -100,7 +100,7 @@ export default function ContactProfileView({
               onClick={() => setTab('links')}
               className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
                 tab === 'links'
-                  ? 'text-[#00a884] border-b-2 border-[#00a884]'
+                  ? 'text-white border-b-2 border-white'
                   : 'text-[#8696a0]'
               }`}
             >
@@ -137,7 +137,7 @@ export default function ContactProfileView({
                       href={m.media_url!}
                       target="_blank"
                       rel="noreferrer"
-                      className="block p-3 rounded-xl bg-[#111b21] text-xs text-[#00a884] truncate hover:underline"
+                      className="block p-3 rounded-xl bg-[#111b21] text-xs text-white truncate hover:underline"
                     >
                       📄 {m.content || 'Document'}
                     </a>

@@ -65,26 +65,26 @@ function InviteJoinContent() {
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 text-slate-100">
       <div className="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-zinc-800 flex items-center justify-center">
           {status === 'loading' && (
-            <Loader2 className="w-7 h-7 text-emerald-400 animate-spin" />
+            <Loader2 className="w-7 h-7 text-white animate-spin" />
           )}
           {status === 'joined' && (
-            <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+            <CheckCircle2 className="w-7 h-7 text-white" />
           )}
           {status === 'error' && (
             <AlertCircle className="w-7 h-7 text-red-400" />
           )}
         </div>
         <div className="flex items-center justify-center gap-2 text-lg font-semibold">
-          <Users className="w-5 h-5 text-emerald-400" />
+          <Users className="w-5 h-5 text-white" />
           <span>Dingdong Group Invite</span>
         </div>
         <p className="text-sm text-slate-400">{message}</p>
         {status === 'error' && (
           <button
             onClick={() => router.push('/')}
-            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-white text-sm font-semibold cursor-pointer"
           >
             Go to Dingdong
           </button>
@@ -98,7 +98,7 @@ export default function InviteJoinPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center text-emerald-400">
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

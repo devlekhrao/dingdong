@@ -281,7 +281,7 @@ export default function CallModal({
     <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-between p-6 text-white">
       {/* Top Info */}
       <div className="text-center mt-4">
-        <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">
+        <p className="text-xs uppercase tracking-widest text-white font-semibold">
           {callType === 'video' ? 'Dingdong Video Call' : 'Dingdong Audio Call'}
         </p>
         <h2 className="text-2xl font-bold mt-1">{remoteName}</h2>
@@ -305,7 +305,7 @@ export default function CallModal({
           }`}
         />
         {callType === 'audio' && (
-          <div className="w-28 h-28 rounded-full bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-4xl font-bold text-emerald-400">
+          <div className="w-28 h-28 rounded-full bg-white text-black/20 border border-zinc-700 flex items-center justify-center text-4xl font-bold text-white">
             {remoteName.charAt(0).toUpperCase()}
           </div>
         )}
@@ -334,7 +334,7 @@ export default function CallModal({
           </button>
           <button
             onClick={handleAccept}
-            className="p-4 rounded-full bg-emerald-600 hover:bg-emerald-500 transition animate-pulse cursor-pointer"
+            className="p-4 rounded-full bg-white text-black hover:bg-zinc-200 transition animate-pulse cursor-pointer"
             title="Accept"
           >
             <PhoneIncoming className="w-6 h-6" />
@@ -385,7 +385,7 @@ export default function CallModal({
                 onClick={toggleScreenShare}
                 className={`p-3.5 rounded-full transition cursor-pointer ${
                   screenSharing
-                    ? 'bg-emerald-600'
+                    ? 'bg-white text-black'
                     : 'bg-slate-800 hover:bg-slate-700'
                 }`}
                 title="Share Screen"

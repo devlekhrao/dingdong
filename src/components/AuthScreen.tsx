@@ -212,7 +212,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="e.g. Alex Rivera"
-                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white placeholder-[#8696a0] focus:outline-none focus:border-[#00a884]"
+                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white placeholder-[#8696a0] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -223,7 +223,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 <select
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white focus:outline-none focus:border-[#00a884]"
+                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white focus:outline-none focus:border-white"
                 >
                   {COUNTRIES.map((c) => (
                     <option key={c.label} value={c.code}>
@@ -238,7 +238,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   Mobile Number
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="px-3.5 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-[#00a884] font-semibold text-sm">
+                  <span className="px-3.5 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white font-semibold text-sm">
                     {countryCode}
                   </span>
                   <input
@@ -247,7 +247,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="9876543210"
-                    className="flex-1 px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white placeholder-[#8696a0] focus:outline-none focus:border-[#00a884]"
+                    className="flex-1 px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white placeholder-[#8696a0] focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] font-semibold transition disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#111b21] font-semibold transition disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -271,7 +271,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
           {mode === 'otp' && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="flex items-center gap-2 text-xs text-[#00a884] bg-[#00a884]/10 p-3 rounded-xl border border-[#00a884]/20">
+              <div className="flex items-center gap-2 text-xs text-white bg-white/10 p-3 rounded-xl border border-white/20">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>OTP sent to {fullPhone}</span>
               </div>
@@ -287,14 +287,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="123456"
-                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white text-center tracking-widest text-lg font-mono placeholder-[#8696a0] focus:outline-none focus:border-[#00a884]"
+                  className="w-full px-4 py-3 rounded-xl bg-[#202c33] border border-[#2a3942] text-white text-center tracking-widest text-lg font-mono placeholder-[#8696a0] focus:outline-none focus:border-white"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] font-semibold transition disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#111b21] font-semibold transition disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

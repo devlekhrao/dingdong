@@ -83,7 +83,7 @@ export default function InviteModal({
       <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
         <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <UserPlus className="w-5 h-5 text-emerald-400" />
+            <UserPlus className="w-5 h-5 text-white" />
             <span>Invite to {chat.name}</span>
           </div>
           <button
@@ -97,7 +97,7 @@ export default function InviteModal({
         <div className="p-4 space-y-5">
           {/* Shareable Invite Link */}
           <div className="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <Link2 className="w-4 h-4" />
               <span>Shareable Invite Link</span>
             </div>
@@ -111,7 +111,7 @@ export default function InviteModal({
                 />
                 <button
                   onClick={handleCopy}
-                  className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-2 rounded-lg bg-white text-black hover:bg-zinc-200 text-white text-xs font-medium flex items-center gap-1 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy'}
@@ -121,7 +121,7 @@ export default function InviteModal({
               <button
                 onClick={handleGenerateLink}
                 disabled={generating}
-                className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-white text-black hover:bg-zinc-200 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
               >
                 {generating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Generate Invite Link
@@ -156,7 +156,7 @@ export default function InviteModal({
                     <button
                       onClick={() => handleAddMember(u)}
                       disabled={addingId === u.id}
-                      className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-emerald-600 text-white text-xs font-medium transition cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-white text-black text-white text-xs font-medium transition cursor-pointer"
                     >
                       {addingId === u.id ? 'Adding...' : 'Add'}
                     </button>

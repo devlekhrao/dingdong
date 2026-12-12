@@ -467,7 +467,7 @@ export default function DingdongHome() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-emerald-400">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">
         <Loader2 className="w-8 h-8 animate-spin" />
       </div>
     );

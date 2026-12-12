@@ -77,7 +77,7 @@ export default function SettingsModal({
         <form onSubmit={handleSave} className="p-5 space-y-5">
           {/* Profile Section */}
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#00a884] flex items-center justify-center text-white text-xl font-bold shrink-0">
+            <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center text-white text-xl font-bold shrink-0">
               {displayName.charAt(0).toUpperCase() || 'D'}
             </div>
             <div className="min-w-0">
@@ -98,7 +98,7 @@ export default function SettingsModal({
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#202c33] border border-[#2a3942] text-white text-sm focus:outline-none focus:border-[#00a884]"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#202c33] border border-[#2a3942] text-white text-sm focus:outline-none focus:border-white"
               />
             </div>
 
@@ -110,7 +110,7 @@ export default function SettingsModal({
                 type="text"
                 value={statusText}
                 onChange={(e) => setStatusText(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#202c33] border border-[#2a3942] text-white text-sm focus:outline-none focus:border-[#00a884]"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#202c33] border border-[#2a3942] text-white text-sm focus:outline-none focus:border-white"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function SettingsModal({
           {/* E2EE Section */}
           <div className="p-3.5 rounded-xl bg-[#202c33] border border-[#2a3942] flex items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#00a884] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-5 h-5 text-white shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-white">
                   End-to-End Encryption
@@ -142,7 +142,7 @@ export default function SettingsModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 py-2.5 rounded-lg bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-[#111b21] font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

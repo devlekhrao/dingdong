@@ -47,7 +47,7 @@ export default function CreateGroupModal({
       <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
         <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <Users className="w-5 h-5 text-emerald-400" />
+            <Users className="w-5 h-5 text-white" />
             <span>Create New Group</span>
           </div>
           <button
@@ -69,7 +69,7 @@ export default function CreateGroupModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Weekend Squad"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-white"
             />
           </div>
 
@@ -82,7 +82,7 @@ export default function CreateGroupModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What's this group about?"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-white"
             />
           </div>
 
@@ -105,12 +105,12 @@ export default function CreateGroupModal({
                       onClick={() => toggleUser(u.id)}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left text-sm transition cursor-pointer ${
                         selected
-                          ? 'bg-emerald-600/20 border-emerald-500/50 text-white'
+                          ? 'bg-white text-black/20 border-white text-white'
                           : 'bg-slate-800/60 border-slate-800 text-slate-300 hover:bg-slate-800'
                       }`}
                     >
                       <span className="truncate">{u.display_name}</span>
-                      {selected && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                      {selected && <Check className="w-4 h-4 text-white shrink-0" />}
                     </button>
                   );
                 })
@@ -121,7 +121,7 @@ export default function CreateGroupModal({
           <button
             type="submit"
             disabled={!name.trim() || loading}
-            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-white text-black hover:bg-zinc-200 text-white font-semibold text-sm transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Create Group

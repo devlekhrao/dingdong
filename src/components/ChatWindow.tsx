@@ -337,7 +337,7 @@ export default function ChatWindow({
           <button
             onClick={() => onStartCall('audio')}
             title="Audio Call"
-            className="p-2 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
           >
             <Phone className="w-5 h-5" />
           </button>
@@ -486,7 +486,7 @@ export default function ChatWindow({
                 }`}
               >
                 {!isMe && chat.type === 'group' && (
-                  <p className="text-[11px] font-semibold text-emerald-400 mb-1">
+                  <p className="text-[11px] font-semibold text-white mb-1">
                     {msg.sender?.display_name || 'Member'}
                   </p>
                 )}

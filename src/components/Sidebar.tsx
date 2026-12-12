@@ -259,14 +259,14 @@ export default function Sidebar({
                       <button
                         onClick={() => onStartCallFromList(chat, 'audio')}
                         title="Audio Call"
-                        className="p-2.5 rounded-full bg-[#2a3942] text-[#00a884] hover:bg-[#00a884] hover:text-[#111b21] transition cursor-pointer"
+                        className="p-2.5 rounded-full bg-[#2a3942] text-white hover:bg-white hover:text-[#111b21] transition cursor-pointer"
                       >
                         <Phone className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onStartCallFromList(chat, 'video')}
                         title="Video Call"
-                        className="p-2.5 rounded-full bg-[#2a3942] text-[#00a884] hover:bg-[#00a884] hover:text-[#111b21] transition cursor-pointer"
+                        className="p-2.5 rounded-full bg-[#2a3942] text-white hover:bg-white hover:text-[#111b21] transition cursor-pointer"
                       >
                         <Video className="w-4 h-4" />
                       </button>
@@ -317,7 +317,7 @@ export default function Sidebar({
                           {title}
                         </p>
                         {chat.last_message && (
-                          <span className="text-[11px] text-[#00a884] shrink-0 ml-2">
+                          <span className="text-[11px] text-white shrink-0 ml-2">
                             {new Date(chat.last_message.created_at).toLocaleTimeString(
                               [],
                               { hour: '2-digit', minute: '2-digit' }
