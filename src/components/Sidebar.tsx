@@ -161,25 +161,16 @@ export default function Sidebar({
       </nav>
 
       {/* Middle Chat List Pane */}
-      <aside className="flex-1 md:w-[340px] lg:w-[360px] bg-[#111318] border-r border-[#232631] flex flex-col h-full">
+      <aside className="flex-1 md:w-[340px] lg:w-[360px] bg-black md:bg-[#111318] border-r border-[#1C1C1E] flex flex-col h-full">
         {/* Header */}
-        <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-white tracking-tight">
-            {nav === 'people'
-              ? 'People'
-              : nav === 'groups'
-              ? 'Groups'
-              : nav === 'calls'
-              ? 'Calls'
-              : 'Dingdong'}
-          </h1>
-          <div className="flex items-center gap-1.5">
+        <div className="px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between">
             <button
               onClick={onOpenCreateGroup}
               title="New Group"
-              className="p-2 rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-[#1C1C1E] text-white flex items-center justify-center hover:bg-[#2C2C2E] transition cursor-pointer"
             >
-              <MoreHorizontal className="w-5 h-5" />
+              <MoreHorizontal className="w-4 h-4" />
             </button>
             <button
               onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
@@ -189,6 +180,15 @@ export default function Sidebar({
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
+          <h1 className="text-3xl font-bold text-white tracking-tight mt-2">
+            {nav === 'people'
+              ? 'People'
+              : nav === 'groups'
+              ? 'Groups'
+              : nav === 'calls'
+              ? 'Calls'
+              : 'Chats'}
+          </h1>
         </div>
 
         {/* Search Pill */}
@@ -298,17 +298,19 @@ export default function Sidebar({
                     <div className="relative shrink-0">
                       <div
                         className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold ${
-                          chat.type === 'group' ? 'bg-[#00a884]' : 'bg-[#2a3942]'
+                          chat.type === 'group' ? 'bg-[#6366F1]' : 'bg-[#1C1C1E]'
                         }`}
                       >
                         {chat.type === 'group' ? (
                           <Users className="w-5 h-5" />
+                        ) : title.startsWith('+') ? (
+                          <User className="w-5 h-5 text-[#8E8E93]" />
                         ) : (
                           title.charAt(0).toUpperCase()
                         )}
                       </div>
                       {online && (
-                        <Circle className="w-3 h-3 fill-[#25D366] text-[#111b21] absolute bottom-0 right-0" />
+                        <Circle className="w-3 h-3 fill-[#25D366] text-black absolute bottom-0 right-0" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">

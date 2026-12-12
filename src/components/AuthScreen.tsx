@@ -172,10 +172,10 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       </div>
 
       {/* Right Side: Mobile Login Form */}
-      <div className="bg-[#0b141a] flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md bg-[#111b21] border border-[#222e35] rounded-2xl shadow-2xl p-8 text-slate-100">
+      <div className="bg-black flex items-center justify-center p-6 lg:p-12">
+        <div className="w-full max-w-md bg-[#111111] border border-[#222222] rounded-3xl shadow-2xl p-8 text-slate-100">
           <div className="flex lg:hidden items-center gap-3 mb-5">
-            <img src="/logo.svg" alt="Dingdong" className="w-10 h-10 rounded-xl" />
+            <img src="/logo.svg" alt="Dingdong" className="w-10 h-10" />
             <span className="text-xl font-bold text-white">Dingdong</span>
           </div>
           <h2 className="text-2xl font-bold text-white">Sign in to Dingdong</h2>
