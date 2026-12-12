@@ -90,7 +90,7 @@ export default function Sidebar({
             <MessageSquare
               className={`w-5 h-5 ${
                 nav === 'chats'
-                  ? 'fill-[#00A884] text-[#00A884]'
+                  ? 'fill-white text-white'
                   : 'text-[#8E95A5]'
               }`}
             />
@@ -104,7 +104,7 @@ export default function Sidebar({
             <Phone
               className={`w-5 h-5 ${
                 nav === 'calls'
-                  ? 'fill-[#00A884] text-[#00A884]'
+                  ? 'fill-white text-white'
                   : 'text-[#8E95A5]'
               }`}
             />
@@ -118,7 +118,7 @@ export default function Sidebar({
             <UsersRound
               className={`w-5 h-5 ${
                 nav === 'groups'
-                  ? 'fill-[#00A884] text-[#00A884]'
+                  ? 'fill-white text-white'
                   : 'text-[#8E95A5]'
               }`}
             />
@@ -132,7 +132,7 @@ export default function Sidebar({
             <Contact
               className={`w-5 h-5 ${
                 nav === 'people'
-                  ? 'fill-[#00A884] text-[#00A884]'
+                  ? 'fill-white text-white'
                   : 'text-[#8E95A5]'
               }`}
             />
