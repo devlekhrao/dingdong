@@ -574,9 +574,9 @@ export default function ChatWindow({
                 </div>
               </div>
 
-              {/* Floating Emoji Pill + Dropdown Menu */}
+              {/* Floating Emoji Pill + Dropdown Menu (overlay, no layout shift) */}
               {openMenuId === msg.id && (
-                <div className="mt-1 z-20 flex flex-col gap-1.5">
+                <div className={`absolute top-full mt-1 z-30 flex flex-col gap-1.5 ${isMe ? 'right-0 items-end' : 'left-0 items-start'}`}>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#18181B] border border-[#27272A] shadow-xl">
                     {['👍', '❤️', '😂', '😮', '😢', '🙏'].map((emoji) => (
                       <button
