@@ -8,11 +8,10 @@ import {
   LogOut,
   Plus,
   Circle,
-  MessageSquare,
+  MessageSquareText,
   Phone,
   Video,
-  PhoneCall,
-  UsersRound,
+  Users,
   Contact,
   User,
   MoreHorizontal,
@@ -87,7 +86,7 @@ export default function Sidebar({
             title="Chats"
             className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <MessageSquare
+            <MessageSquareText
               className={`w-5 h-5 ${
                 nav === 'chats'
                   ? 'fill-white text-white'
@@ -115,7 +114,7 @@ export default function Sidebar({
             title="Groups"
             className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#232631] transition cursor-pointer"
           >
-            <UsersRound
+            <Users
               className={`w-5 h-5 ${
                 nav === 'groups'
                   ? 'fill-white text-white'
