@@ -43,7 +43,7 @@ export default function SettingsView({
   onProfileUpdated,
   onSignOut,
 }: SettingsViewProps) {
-  const [section, setSection] = useState<SettingsSection>('main');
+  const [section, setSection] = useState<Exclude<SettingsSection, 'main'>>('profile');
   const [search, setSearch] = useState('');
   const [displayName, setDisplayName] = useState(currentUser.display_name);
   const [statusText, setStatusText] = useState(currentUser.status_text);
@@ -133,100 +133,75 @@ export default function SettingsView({
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-black text-white overflow-y-auto">
-      {/* Header */}
-      <div className="px-6 py-4 bg-[#111111] border-b border-[#222222] flex items-center gap-3 sticky top-0 z-10">
-        {section !== 'main' && (
-          <button
-            onClick={() => setSection('main')}
-            className="p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-        )}
-        <h1 className="text-xl font-bold capitalize">
-          {section === 'main' ? 'Settings' : section}
-        </h1>
-      </div>
+    <div className="flex-1 flex flex-col md:flex-row h-full bg-black text-white overflow-hidden">
+      {/* Left Settings Sidebar */}
+      <aside className="w-full md:w-80 bg-[#111318] border-b md:border-b-0 md:border-r border-[#232631] flex flex-col shrink-0 overflow-y-auto">
+        <div className="px-5 py-4 border-b border-[#232631]">
+          <h1 className="text-xl font-bold">Settings</h1>
+          <div className="relative mt-3">
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search settings"
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#18181B] border border-[#27272A] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+            />
+          </div>
+        </div>
 
-      <div className="max-w-xl w-full mx-auto p-6 space-y-6">
-        {section === 'main' && (
-          <>
-            {/* Search */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search"
-                className="w-full pl-11 pr-4 py-2.5 rounded-full bg-[#18181B] border border-[#27272A] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-              />
-            </div>
-
-            {/* Centered Profile Avatar + Status Pill (WhatsApp Web Style) */}
-            <div className="flex flex-col items-center py-2">
+        <div className="p-3 space-y-1 flex-1">
+          {items.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
               <button
-                onClick={() => setSection('profile')}
-                className="px-4 py-1.5 rounded-full bg-[#18181B] border border-[#27272A] text-xs text-zinc-300 mb-3 hover:bg-[#27272A] transition cursor-pointer"
+                key={item.id}
+                onClick={() => setSection(item.id)}
+                className={`w-full py-3 px-3 flex items-center gap-3.5 rounded-xl transition text-left cursor-pointer ${
+                  active
+                    ? 'bg-white text-black'
+                    : 'text-zinc-300 hover:bg-[#18181B]'
+                }`}
               >
-                {currentUser.status_text || 'Share a thought'}
-              </button>
-              <button
-                onClick={() => setSection('profile')}
-                className="w-20 h-20 rounded-full bg-[#18181B] border border-[#27272A] flex items-center justify-center overflow-hidden cursor-pointer"
-              >
-                {currentUser.avatar_url ? (
-                  <img
-                    src={currentUser.avatar_url}
-                    alt={currentUser.display_name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <User className="w-8 h-8 text-zinc-400" />
-                )}
-              </button>
-              <p className="text-base font-semibold text-white mt-2">
-                {currentUser.display_name}
-              </p>
-            </div>
-
-            {/* Flat WhatsApp Web Settings List */}
-            <div className="divide-y divide-[#18181B]">
-              {items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setSection(item.id)}
-                    className="w-full py-3.5 px-2 flex items-center gap-4 hover:bg-[#18181B] rounded-xl transition text-left cursor-pointer"
+                <Icon
+                  className={`w-5 h-5 shrink-0 ${
+                    active ? 'text-black' : 'text-zinc-400'
+                  }`}
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{item.title}</p>
+                  <p
+                    className={`text-xs truncate ${
+                      active ? 'text-zinc-700' : 'text-zinc-500'
+                    }`}
                   >
-                    <Icon className="w-5 h-5 text-zinc-400 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-white">
-                        {item.title}
-                      </p>
-                      <p className="text-xs text-zinc-500 truncate">
-                        {item.subtitle}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-
-              <button
-                onClick={onSignOut}
-                className="w-full py-3.5 px-2 flex items-center gap-4 hover:bg-[#18181B] rounded-xl transition text-left text-red-400 cursor-pointer"
-              >
-                <LogOut className="w-5 h-5 shrink-0" />
-                <div>
-                  <p className="text-sm font-medium">Log out</p>
-                  <p className="text-xs text-zinc-500">Sign out of Dingdong</p>
+                    {item.subtitle}
+                  </p>
                 </div>
               </button>
+            );
+          })}
+
+          <button
+            onClick={onSignOut}
+            className="w-full py-3 px-3 flex items-center gap-3.5 hover:bg-[#18181B] rounded-xl transition text-left text-red-400 cursor-pointer mt-2"
+          >
+            <LogOut className="w-5 h-5 shrink-0" />
+            <div>
+              <p className="text-sm font-medium">Log out</p>
+              <p className="text-xs text-zinc-500">Sign out of Dingdong</p>
             </div>
-          </>
-        )}
+          </button>
+        </div>
+      </aside>
+
+      {/* Right Settings Content Pane */}
+      <div className="flex-1 overflow-y-auto p-6 md:p-10">
+        <div className="max-w-xl space-y-6">
+          <h2 className="text-xl font-bold capitalize border-b border-[#232631] pb-3">
+            {section}
+          </h2>
 
         {section === 'profile' && (
           <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -438,6 +413,7 @@ export default function SettingsView({
             </p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
