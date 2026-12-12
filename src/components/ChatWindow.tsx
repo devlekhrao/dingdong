@@ -470,13 +470,15 @@ export default function ChatWindow({
   return (
             <div
               key={msg.id}
-              className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
+              className={`group relative flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow ${
+                className={`max-w-[75%] rounded-2xl text-sm shadow ${
+                  msg.message_type === 'image' ? 'p-1.5' : 'px-3.5 py-2'
+                } ${
                   isMe
-                    ? 'bg-[#005c4b] text-[#e9edef] rounded-br-sm'
-                    : 'bg-[#202c33] text-[#e9edef] rounded-bl-sm'
+                    ? 'bg-[#27272A] text-white rounded-br-sm'
+                    : 'bg-[#18181B] text-zinc-100 rounded-bl-sm'
                 }`}
               >
                 {!isMe && chat.type === 'group' && (
