@@ -530,7 +530,7 @@ export default function DingdongHome() {
           </div>
           <p className="text-xs text-[#8E95A5]">
             Your personal messages are{' '}
-            <span className="text-[#818CF8]">end-to-end encrypted</span>
+            <span className="text-white font-medium">end-to-end encrypted</span>
           </p>
         </div>
       )}

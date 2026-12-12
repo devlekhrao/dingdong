@@ -80,7 +80,7 @@ export default function Sidebar({
             title="Chats"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'chats'
-                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                ? 'bg-white text-black'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
@@ -92,7 +92,7 @@ export default function Sidebar({
             title="Calls"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'calls'
-                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                ? 'bg-white text-black'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
@@ -104,7 +104,7 @@ export default function Sidebar({
             title="Groups"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'groups'
-                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                ? 'bg-white text-black'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
@@ -116,7 +116,7 @@ export default function Sidebar({
             title="People"
             className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'people'
-                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                ? 'bg-white text-black'
                 : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
@@ -175,7 +175,7 @@ export default function Sidebar({
             <button
               onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
               title="New Chat"
-              className="w-8 h-8 rounded-full bg-[#6366F1] hover:bg-[#818CF8] text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white hover:bg-zinc-200 text-black flex items-center justify-center transition cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
@@ -209,7 +209,7 @@ export default function Sidebar({
                 onClick={() => setNav('chats')}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                   nav === 'chats'
-                    ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                    ? 'bg-white text-black'
                     : 'bg-[#1E212B] text-[#8E95A5] hover:text-white'
                 }`}
               >
@@ -219,7 +219,7 @@ export default function Sidebar({
                 onClick={() => setNav('groups')}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                   nav === 'groups'
-                    ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                    ? 'bg-white text-black'
                     : 'bg-[#1E212B] text-[#8E95A5] hover:text-white'
                 }`}
               >
