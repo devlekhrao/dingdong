@@ -441,7 +441,7 @@ export default function ChatWindow({
                   onClick={() =>
                     setOpenMenuId(openMenuId === msg.id ? null : msg.id)
                   }
-                  className="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-black/30 text-zinc-300 opacity-0 group-hover:opacity-100 focus:opacity-100 transition cursor-pointer"
+                  className="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-black/30 text-zinc-300 opacity-70 hover:opacity-100 transition cursor-pointer"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
@@ -551,73 +551,79 @@ export default function ChatWindow({
         </div>
       )}
 
-      {/* Input */}
+      {/* Unified Pill Input Bar */}
       <form
         onSubmit={handleSubmit}
-        className="px-3 py-2.5 bg-[#16181F] border-t border-[#232631] flex items-center gap-2 shrink-0 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+        className="px-3 py-2.5 bg-[#0B0D12] shrink-0 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          className="hidden"
-          onChange={handleFileUpload}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-          title="Add attachment"
-          className="p-2.5 rounded-2xl bg-[#2a3942] text-[#e9edef] hover:text-white hover:bg-[#374852] transition cursor-pointer"
-        >
-          {uploading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
-          ) : (
-            <Plus className="w-5 h-5" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowEmoji((v) => !v)}
-          title="Emoji"
-          className="p-2.5 rounded-2xl text-[#8696a0] hover:text-white transition cursor-pointer"
-        >
-          <Smile className="w-5 h-5" />
-        </button>
-
-        <input
-          type="text"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            broadcastTyping();
-          }}
-          placeholder="Type a message"
-          className="flex-1 px-4 py-2.5 rounded-lg bg-[#2a3942] text-[#e9edef] placeholder-[#8696a0] text-sm focus:outline-none"
-        />
-
-        {text.trim() ? (
-          <button
-            type="submit"
-            disabled={sending}
-            className="p-2.5 rounded-2xl bg-white hover:bg-zinc-200 text-black transition disabled:opacity-40 cursor-pointer"
-          >
-            <Send className="w-5 h-5" />
-          </button>
-        ) : (
+        <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-[#1E212B] border border-[#2A2E3B]">
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            onChange={handleFileUpload}
+          />
           <button
             type="button"
-            onClick={toggleVoiceRecording}
-            title={recording ? 'Stop recording' : 'Record voice message'}
-            className={`p-2.5 rounded-2xl transition cursor-pointer ${
-              recording
-                ? 'bg-red-600 text-white animate-pulse'
-                : 'bg-white text-black hover:bg-zinc-200'
-            }`}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            title="Add attachment"
+            className="p-2 rounded-full text-zinc-300 hover:text-white hover:bg-[#2A2E3B] transition cursor-pointer"
           >
-            {recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            {uploading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Plus className="w-5 h-5" />
+            )}
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={() => setShowEmoji((v) => !v)}
+            title="Emoji"
+            className="p-2 rounded-full text-zinc-300 hover:text-white hover:bg-[#2A2E3B] transition cursor-pointer"
+          >
+            <Smile className="w-5 h-5" />
+          </button>
+
+          <input
+            type="text"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              broadcastTyping();
+            }}
+            placeholder="Type a message"
+            className="flex-1 px-2 py-1.5 bg-transparent text-white placeholder-zinc-500 text-sm focus:outline-none"
+          />
+
+          {text.trim() ? (
+            <button
+              type="submit"
+              disabled={sending}
+              className="p-2 rounded-full bg-white hover:bg-zinc-200 text-black transition disabled:opacity-40 cursor-pointer"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={toggleVoiceRecording}
+              title={recording ? 'Stop recording' : 'Record voice message'}
+              className={`p-2 rounded-full transition cursor-pointer ${
+                recording
+                  ? 'bg-red-600 text-white animate-pulse'
+                  : 'text-zinc-300 hover:text-white hover:bg-[#2A2E3B]'
+              }`}
+            >
+              {recording ? (
+                <Square className="w-4 h-4" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
+            </button>
+          )}
+        </div>
       </form>
       {/* Photo Lightbox Viewer */}
       {lightboxUrl && (
