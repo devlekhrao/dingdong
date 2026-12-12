@@ -502,7 +502,7 @@ export default function ChatWindow({
 
                 {msg.message_type === 'file' && msg.media_url && (
                   msg.media_url.endsWith('.webm') ? (
-                    <audio controls src={msg.media_url} className="max-w-full mb-1" />
+                    <audio controls src={msg.media_url} className="w-56 sm:w-64 max-w-full mb-1" />
                   ) : /\.(mp4|mov|m4v)(\?|$)/i.test(msg.media_url) ? (
                     <video
                       controls

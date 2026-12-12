@@ -42,6 +42,7 @@ export default function SettingsView({
   onToggleE2ee,
   onProfileUpdated,
   onSignOut,
+  onBack,
 }: SettingsViewProps) {
   const [section, setSection] = useState<Exclude<SettingsSection, 'main'>>('profile');
   const [search, setSearch] = useState('');
@@ -135,9 +136,18 @@ export default function SettingsView({
   return (
     <div className="flex-1 flex flex-col md:flex-row h-full bg-black text-white overflow-hidden">
       {/* Left Settings Sidebar */}
-      <aside className="w-full md:w-80 bg-[#111318] border-b md:border-b-0 md:border-r border-[#232631] flex flex-col shrink-0 overflow-y-auto">
+      <aside className="w-full md:w-80 max-h-[42vh] md:max-h-none bg-[#111318] border-b md:border-b-0 md:border-r border-[#232631] flex flex-col shrink-0 overflow-y-auto">
         <div className="px-5 py-4 border-b border-[#232631]">
-          <h1 className="text-xl font-bold">Settings</h1>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onBack}
+              className="md:hidden p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-[#18181B] cursor-pointer"
+              title="Back to Chats"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h1 className="text-xl font-bold">Settings</h1>
+          </div>
           <div className="relative mt-3">
             <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
