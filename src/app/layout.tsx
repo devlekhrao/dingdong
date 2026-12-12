@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Fast, free real-time communication platform",
   manifest: "/manifest.json",
   icons: {
-    icon: "/icon-192.png",
+    icon: "/icon.svg",
     apple: "/icon-192.png",
   },
   appleWebApp: {
