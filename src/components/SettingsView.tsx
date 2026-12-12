@@ -360,19 +360,51 @@ export default function SettingsView({
         )}
 
         {section === 'chats' && (
-          <div className="py-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-white">Enter is send</p>
-              <p className="text-xs text-zinc-500">
-                Press Enter key to send messages
-              </p>
+          <div className="divide-y divide-[#18181B]">
+            <div className="py-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-white">Theme</p>
+                <p className="text-xs text-zinc-500">
+                  Switch between Dark and Light mode
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.documentElement.classList.remove('light-mode');
+                    localStorage.setItem('dingdong_theme', 'dark');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-white text-black text-xs font-semibold cursor-pointer"
+                >
+                  Dark
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.documentElement.classList.add('light-mode');
+                    localStorage.setItem('dingdong_theme', 'light');
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#18181B] border border-[#27272A] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Light
+                </button>
+              </div>
             </div>
-            <input
-              type="checkbox"
-              checked={enterToSend}
-              onChange={(e) => setEnterToSend(e.target.checked)}
-              className="w-4 h-4 accent-white cursor-pointer"
-            />
+            <div className="py-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-white">Enter is send</p>
+                <p className="text-xs text-zinc-500">
+                  Press Enter key to send messages
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={enterToSend}
+                onChange={(e) => setEnterToSend(e.target.checked)}
+                className="w-4 h-4 accent-white cursor-pointer"
+              />
+            </div>
           </div>
         )}
 

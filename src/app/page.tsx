@@ -539,14 +539,15 @@ export default function DingdongHome() {
                 title="Profile & Settings"
                 className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center text-xs font-bold overflow-hidden cursor-pointer"
               >
-                <User className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleSignOut}
-                title="Sign Out"
-                className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-red-400 transition cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
+                {currentUser.avatar_url ? (
+                  <img
+                    src={currentUser.avatar_url}
+                    alt={currentUser.display_name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>

@@ -133,7 +133,7 @@ export default function Sidebar({
         <div className="flex flex-col items-center gap-2 border-t border-[#232631] pt-3 w-full px-2">
           <button
             onClick={onOpenSettings}
-            title="Profile & Settings"
+            title={currentUser.display_name}
             className="w-9 h-9 rounded-full bg-[#232631] border border-[#343848] flex items-center justify-center text-white text-xs font-bold overflow-hidden cursor-pointer"
           >
             {currentUser.avatar_url ? (
@@ -143,17 +143,10 @@ export default function Sidebar({
                 className="w-full h-full object-cover"
               />
             ) : currentUser.display_name.startsWith('+') ? (
-              <User className="w-4 h-4 text-[#818CF8]" />
+              <User className="w-4 h-4 text-zinc-300" />
             ) : (
               currentUser.display_name.charAt(0).toUpperCase()
             )}
-          </button>
-          <button
-            onClick={onSignOut}
-            title="Sign Out"
-            className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-red-400 transition cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </nav>
