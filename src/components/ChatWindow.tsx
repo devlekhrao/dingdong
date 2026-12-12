@@ -42,6 +42,8 @@ interface ChatWindowProps {
   onSendMessage: (content: string, mediaUrl?: string, type?: 'text' | 'image' | 'file') => Promise<void>;
   onStartCall: (callType: CallType) => void;
   onOpenInvite: () => void;
+  onDeleteChat?: (chatId: string) => Promise<void>;
+  onRemoveMember?: (chatId: string, userId: string) => Promise<void>;
   onBack?: () => void;
 }
 
@@ -52,6 +54,8 @@ export default function ChatWindow({
   onSendMessage,
   onStartCall,
   onOpenInvite,
+  onDeleteChat,
+  onRemoveMember,
   onBack,
 }: ChatWindowProps) {
   const [text, setText] = useState('');
@@ -1074,16 +1078,38 @@ export default function ChatWindow({
                 {(chat.members || []).map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-center gap-2 text-xs text-zinc-300 py-1"
+                    className="flex items-center justify-between gap-2 text-xs text-zinc-300 py-1"
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#27272A] flex items-center justify-center text-[10px] font-bold">
-                      {m.display_name.charAt(0).toUpperCase()}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-6 h-6 rounded-full bg-[#27272A] flex items-center justify-center text-[10px] font-bold shrink-0">
+                        {m.display_name.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="truncate">{m.display_name}</span>
                     </div>
-                    <span className="truncate">{m.display_name}</span>
+                    {m.id !== currentUser.id && onRemoveMember && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveMember(chat.id, m.id)}
+                        title="Remove member"
+                        className="text-zinc-500 hover:text-red-400 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
+          )}
+
+          {onDeleteChat && (
+            <button
+              type="button"
+              onClick={() => onDeleteChat(chat.id)}
+              className="w-full py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition cursor-pointer"
+            >
+              {chat.type === 'group' ? 'Delete / Leave Group' : 'Delete Chat'}
+            </button>
           )}
         </aside>
       )}

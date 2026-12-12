@@ -561,6 +561,21 @@ export default function DingdongHome() {
                 })
               }
               onOpenInvite={() => setShowInvite(true)}
+              onDeleteChat={async (chatId) => {
+                if (!isSupabaseConfigured) return;
+                await supabase.from('chats').delete().eq('id', chatId);
+                setActiveChatId(null);
+                await loadChatsAndUsers();
+              }}
+              onRemoveMember={async (chatId, userId) => {
+                if (!isSupabaseConfigured) return;
+                await supabase
+                  .from('chat_members')
+                  .delete()
+                  .eq('chat_id', chatId)
+                  .eq('user_id', userId);
+                await loadChatsAndUsers();
+              }}
               onBack={() => setActiveChatId(null)}
             />
           ) : (
