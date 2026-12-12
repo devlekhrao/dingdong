@@ -522,9 +522,9 @@ export default function DingdongHome() {
               Fast, free real-time chat, groups &amp; HD calls
             </p>
           </div>
-          <p className="text-xs text-[#8696a0]">
+          <p className="text-xs text-[#8E95A5]">
             Your personal messages are{' '}
-            <span className="text-[#00a884]">end-to-end encrypted</span>
+            <span className="text-[#818CF8]">end-to-end encrypted</span>
           </p>
         </div>
       )}

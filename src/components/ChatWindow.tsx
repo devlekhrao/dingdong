@@ -226,9 +226,9 @@ export default function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0b141a]">
+    <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0B0D12]">
       {/* Header */}
-      <header className="px-4 py-3 bg-[#202c33] border-b border-[#222e35] flex items-center justify-between shrink-0">
+      <header className="px-4 py-3 bg-[#16181F] border-b border-[#232631] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {onBack && (
             <button
@@ -478,7 +478,7 @@ export default function ChatWindow({
       {/* Input */}
       <form
         onSubmit={handleSubmit}
-        className="px-3 py-2.5 bg-[#202c33] flex items-center gap-2 shrink-0 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+        className="px-3 py-2.5 bg-[#16181F] border-t border-[#232631] flex items-center gap-2 shrink-0 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
       >
         <input
           ref={fileInputRef}

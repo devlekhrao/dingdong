@@ -22,13 +22,13 @@ export default function MobileBottomNav({
         <button
           onClick={() => onSelectTab('chats')}
           className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium transition cursor-pointer ${
-            activeTab === 'chats' ? 'text-[#00a884]' : 'text-[#8696a0]'
+            activeTab === 'chats' ? 'text-[#818CF8]' : 'text-[#8E95A5]'
           }`}
         >
           <div className="relative">
             <MessageCircle className="w-5 h-5" />
             {chatsCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 bg-[#00a884] text-[#111b21] text-[9px] font-bold px-1 rounded-full">
+              <span className="absolute -top-1.5 -right-2 bg-[#6366F1] text-white text-[9px] font-bold px-1 rounded-full">
                 {chatsCount}
               </span>
             )}

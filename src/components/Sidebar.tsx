@@ -71,129 +71,151 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full w-full md:w-auto">
-      {/* Far-Left WhatsApp Navigation Rail (Desktop/Tablet) */}
-      <nav className="hidden md:flex w-16 lg:w-44 bg-[#1d1f1f] border-r border-[#2a2d2d] flex-col justify-between py-3 px-2 shrink-0">
-        <div className="space-y-1">
+      {/* Far-Left WhatsApp Web Slim Icon Rail (Desktop/Tablet) */}
+      <nav className="hidden md:flex w-[60px] bg-[#16181F] border-r border-[#232631] flex-col justify-between items-center py-3 shrink-0">
+        <div className="flex flex-col items-center gap-2 w-full px-2">
           <button
             onClick={() => setNav('chats')}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+            title="Chats"
+            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'chats'
-                ? 'bg-[#2c2f2f] text-white'
-                : 'text-[#aebac1] hover:bg-[#252828] hover:text-white'
+                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <MessageCircle className="w-5 h-5 shrink-0" />
-            <span className="hidden lg:inline flex-1 text-left">Chats</span>
-            {chats.length > 0 && (
-              <span className="hidden lg:inline text-xs text-[#aebac1]">
-                {chats.length}
-              </span>
-            )}
+            <MessageCircle className="w-5 h-5" />
+          </button>
+
+          <button
+            onClick={() => setNav('calls')}
+            title="Calls"
+            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
+              nav === 'calls'
+                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
+            }`}
+          >
+            <Phone className="w-5 h-5" />
           </button>
 
           <button
             onClick={() => setNav('groups')}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+            title="Groups"
+            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'groups'
-                ? 'bg-[#2c2f2f] text-white'
-                : 'text-[#aebac1] hover:bg-[#252828] hover:text-white'
+                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <Users className="w-5 h-5 shrink-0" />
-            <span className="hidden lg:inline flex-1 text-left">Groups</span>
+            <Users className="w-5 h-5" />
           </button>
 
           <button
             onClick={() => setNav('people')}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+            title="People"
+            className={`w-10 h-10 flex items-center justify-center rounded-full transition cursor-pointer ${
               nav === 'people'
-                ? 'bg-[#2c2f2f] text-white'
-                : 'text-[#aebac1] hover:bg-[#252828] hover:text-white'
+                ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                : 'text-[#8E95A5] hover:bg-[#232631] hover:text-white'
             }`}
           >
-            <Phone className="w-5 h-5 shrink-0" />
-            <span className="hidden lg:inline flex-1 text-left">People</span>
-          </button>
-
-          <button
-            onClick={onOpenCreateGroup}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#aebac1] hover:bg-[#252828] hover:text-white transition cursor-pointer"
-          >
-            <ImageIcon className="w-5 h-5 shrink-0" />
-            <span className="hidden lg:inline flex-1 text-left">New Group</span>
+            <ImageIcon className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Bottom Profile & Sign Out */}
-        <div className="space-y-1 border-t border-[#2a2d2d] pt-3">
-          <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <div className="w-8 h-8 rounded-full bg-[#00a884] flex items-center justify-center text-white text-xs font-bold shrink-0">
-              {currentUser.display_name.charAt(0).toUpperCase()}
-            </div>
-            <span className="hidden lg:inline text-sm text-white font-medium truncate">
-              {currentUser.display_name}
-            </span>
-          </div>
+        {/* Bottom Settings, Profile & Sign Out */}
+        <div className="flex flex-col items-center gap-2 border-t border-[#232631] pt-3 w-full px-2">
           <button
             onClick={onOpenSettings}
             title="Settings"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#aebac1] hover:bg-[#252828] hover:text-white transition cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
           >
-            <Settings className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Settings</span>
+            <Settings className="w-5 h-5" />
+          </button>
+          <button
+            onClick={onOpenSettings}
+            title={currentUser.display_name}
+            className="w-9 h-9 rounded-full bg-[#6366F1] flex items-center justify-center text-white text-xs font-bold cursor-pointer"
+          >
+            {currentUser.display_name.charAt(0).toUpperCase()}
           </button>
           <button
             onClick={onSignOut}
             title="Sign Out"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#aebac1] hover:bg-[#252828] hover:text-red-400 transition cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-red-400 transition cursor-pointer"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Sign Out</span>
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </nav>
 
       {/* Middle Chat List Pane */}
-      <aside className="flex-1 md:w-80 lg:w-88 bg-[#111b21] border-r border-[#222e35] flex flex-col h-full">
+      <aside className="flex-1 md:w-[340px] lg:w-[360px] bg-[#111318] border-r border-[#232631] flex flex-col h-full">
         {/* Header */}
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-          <button
-            onClick={onOpenCreateGroup}
-            title="More options"
-            className="p-2 rounded-full text-[#aebac1] hover:bg-[#202c33] transition cursor-pointer"
-          >
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
-          <h1 className="text-base font-semibold text-white">
+          <h1 className="text-xl font-bold text-white tracking-tight">
             {nav === 'people'
               ? 'People'
               : nav === 'groups'
               ? 'Groups'
               : nav === 'calls'
               ? 'Calls'
-              : 'Chats'}
+              : 'Dingdong'}
           </h1>
-          <button
-            onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
-            title="New Chat"
-            className="w-8 h-8 rounded-full bg-[#00a884] hover:bg-[#06cf9c] text-[#111b21] flex items-center justify-center transition cursor-pointer"
-          >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={onOpenCreateGroup}
+              title="New Group"
+              className="p-2 rounded-full text-[#8E95A5] hover:bg-[#232631] hover:text-white transition cursor-pointer"
+            >
+              <MoreHorizontal className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setNav(nav === 'people' ? 'chats' : 'people')}
+              title="New Chat"
+              className="w-8 h-8 rounded-full bg-[#6366F1] hover:bg-[#818CF8] text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <Plus className="w-5 h-5 stroke-[2.5]" />
+            </button>
+          </div>
         </div>
 
         {/* Search Pill */}
         <div className="px-3 py-2">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#8696a0] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8E95A5] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search"
-              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#202c33] text-sm text-white placeholder-[#8696a0] focus:outline-none"
+              placeholder="Search or start a new chat"
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#1E212B] text-sm text-white placeholder-[#8E95A5] focus:outline-none"
             />
           </div>
+          {nav !== 'calls' && nav !== 'people' && (
+            <div className="flex items-center gap-2 mt-2.5">
+              <button
+                onClick={() => setNav('chats')}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                  nav === 'chats'
+                    ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                    : 'bg-[#1E212B] text-[#8E95A5] hover:text-white'
+                }`}
+              >
+                All
+              </button>
+              <button
+                onClick={() => setNav('groups')}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                  nav === 'groups'
+                    ? 'bg-[#6366F1]/20 text-[#818CF8]'
+                    : 'bg-[#1E212B] text-[#8E95A5] hover:text-white'
+                }`}
+              >
+                Groups
+              </button>
+            </div>
+          )}
         </div>
 
         {/* List */}
