@@ -431,8 +431,8 @@ export default function ChatWindow({
                 </div>
               </div>
 
-              {/* Quick Actions: Reply, React, Delete */}
-              <div className="flex opacity-60 group-hover:opacity-100 items-center gap-1.5 mt-1 px-1 transition">
+              {/* Quick Actions: Reply, React, Delete (visible on hover/focus) */}
+              <div className="flex opacity-0 group-hover:opacity-100 focus-within:opacity-100 items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full bg-[#16181F] border border-[#232631] transition">
                 {['👍', '❤️', '😂', '😮'].map((emoji) => (
                   <button
                     key={emoji}
