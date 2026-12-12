@@ -56,6 +56,8 @@ export default function ChatWindow({
   const [readByOther, setReadByOther] = useState<boolean>(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [emojiTab, setEmojiTab] = useState<'emojis' | 'stickers'>('emojis');
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -253,7 +255,7 @@ export default function ChatWindow({
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-[#0B0D12]">
       {/* Header */}
-      <header className="px-4 py-3 bg-[#16181F] border-b border-[#232631] flex items-center justify-between shrink-0">
+      <header className="relative z-20 px-4 py-3 bg-[#16181F] border-b border-[#232631] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {onBack && (
             <button
@@ -541,21 +543,100 @@ export default function ChatWindow({
         </div>
       )}
 
-      {/* Quick Emoji & Sticker Picker */}
+      {/* Full Emoji & Stickers Picker */}
       {showEmoji && (
-        <div className="px-4 py-2.5 bg-[#16181F] border-t border-[#232631] flex flex-wrap gap-2.5">
-          {['😀', '😂', '❤️', '👍', '🔥', '🎉', '🙏', '😮', '😢', '👏', '🥳', '💯', '🤝', '✨'].map(
-            (em) => (
-              <button
-                key={em}
-                type="button"
-                onClick={() => setText((prev) => prev + em)}
-                className="text-xl hover:scale-125 transition cursor-pointer"
-              >
-                {em}
-              </button>
-            )
+        <div className="bg-[#16181F] border-t border-[#232631] p-3 space-y-2.5">
+          <div className="flex gap-2 border-b border-[#232631] pb-2">
+            <button
+              type="button"
+              onClick={() => setEmojiTab('emojis')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                emojiTab === 'emojis' ? 'bg-white text-black' : 'text-zinc-400'
+              }`}
+            >
+              Emojis
+            </button>
+            <button
+              type="button"
+              onClick={() => setEmojiTab('stickers')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                emojiTab === 'stickers' ? 'bg-white text-black' : 'text-zinc-400'
+              }`}
+            >
+              Stickers
+            </button>
+          </div>
+          {emojiTab === 'emojis' ? (
+            <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto">
+              {[
+                '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇',
+                '🙂','😉','😍','🥰','😘','😋','😛','😜','🤪','😎',
+                '🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','😢',
+                '😭','😤','😠','😡','🤯','😳','🥵','🥶','😱','😨',
+                '👍','👎','👏','🙌','🤝','🙏','❤️','🧡','💛','💚',
+                '💙','💜','🖤','🤍','💯','🔥','✨','🎉','🎊','🚀',
+              ].map((em) => (
+                <button
+                  key={em}
+                  type="button"
+                  onClick={() => setText((prev) => prev + em)}
+                  className="text-xl hover:scale-125 transition cursor-pointer"
+                >
+                  {em}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-3 max-h-36 overflow-y-auto">
+              {['🎉', '🔥', '💯', '🚀', '❤️‍🔥', '🥳', '😎', '🙏', '👏', '😂', '🫶', '✨'].map(
+                (st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={async () => {
+                      setShowEmoji(false);
+                      await onSendMessage(st);
+                    }}
+                    className="text-3xl p-1.5 rounded-xl hover:bg-[#232631] transition cursor-pointer"
+                  >
+                    {st}
+                  </button>
+                )
+              )}
+            </div>
           )}
+        </div>
+      )}
+
+      {/* Attachment Menu Popover */}
+      {showAttachMenu && (
+        <div className="px-4 py-2.5 bg-[#16181F] border-t border-[#232631] flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (fileInputRef.current) {
+                fileInputRef.current.accept = 'image/*,video/*';
+                fileInputRef.current.click();
+              }
+              setShowAttachMenu(false);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-[#27272A] hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer"
+          >
+            📷 Photos &amp; Videos
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (fileInputRef.current) {
+                fileInputRef.current.accept = '*/*';
+                fileInputRef.current.click();
+              }
+              setShowAttachMenu(false);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-[#27272A] hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer"
+          >
+            📄 Document
+          </button>
         </div>
       )}
 
@@ -573,7 +654,7 @@ export default function ChatWindow({
           />
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => setShowAttachMenu((v) => !v)}
             disabled={uploading}
             title="Add attachment"
             className="p-2 rounded-full text-zinc-300 hover:text-white hover:bg-[#2A2E3B] transition cursor-pointer"
