@@ -6,12 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-<<<<<<< HEAD
     "lint": "eslint",
     "test": "node --test tests/*.test.mjs"
-=======
-    "lint": "eslint"
->>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
