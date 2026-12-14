@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .head { fill: #000000; }
+    .eye { fill: #FFFFFF; }
+    .nose { fill: #6B7280; }
+    @media (prefers-color-scheme: dark) {
+      .head { fill: #FFFFFF; }
+      .eye { fill: #000000; }
+      .nose { fill: #6B7280; }
+    }
+  </style>
+  <path class="head" d="M14 14L23 22C25.8 20.7 28.8 20 32 20C35.2 20 38.2 20.7 41 22L50 14L48 27C50.5 30.2 52 34.2 52 38.5C52 48.2 43 54 32 54C21 54 12 48.2 12 38.5C12 34.2 13.5 30.2 16 27L14 14Z"/>
+  <circle class="eye" cx="24" cy="36" r="4"/>
+  <circle class="eye" cx="40" cy="36" r="4"/>
+  <path class="nose" d="M29.5 42H34.5L32 45.5L29.5 42Z"/>
+</svg>

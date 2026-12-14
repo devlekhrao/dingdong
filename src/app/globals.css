@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root,
+html.dark-mode {
+  --bg-app: #09090b;
+  --bg-rail: #0c0c0f;
+  --bg-sidebar: #111114;
+  --bg-panel: #111114;
+  --bg-elevated: #18181b;
+  --bg-hover: #27272a;
+  --bg-active: #27272a;
+  --bg-bubble-in: #18181b;
+  --bg-bubble-out: #fafafa;
+  --bubble-out-text: #09090b;
+  --text-primary: #fafafa;
+  --text-muted: #a1a1aa;
+  --border-subtle: #27272a;
+  --accent: #fafafa;
+  --accent-text: #09090b;
+}
+
+html.light-mode {
+  --bg-app: #ffffff;
+  --bg-rail: #f4f4f5;
+  --bg-sidebar: #fafafa;
+  --bg-panel: #fafafa;
+  --bg-elevated: #f4f4f5;
+  --bg-hover: #e4e4e7;
+  --bg-active: #e4e4e7;
+  --bg-bubble-in: #f4f4f5;
+  --bg-bubble-out: #09090b;
+  --bubble-out-text: #fafafa;
+  --text-primary: #09090b;
+  --text-muted: #71717a;
+  --border-subtle: #e4e4e7;
+  --accent: #09090b;
+  --accent-text: #fafafa;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
