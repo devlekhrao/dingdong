@@ -6,6 +6,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+<<<<<<< HEAD
 // Only cache static same-origin assets; never intercept Supabase or /api requests
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
@@ -13,10 +14,15 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
+=======
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
 });
+<<<<<<< HEAD
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -45,3 +51,5 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59

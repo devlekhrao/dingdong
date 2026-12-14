@@ -10,6 +10,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return false;
 }
 
+<<<<<<< HEAD
 export function playMessageSound() {
   if (typeof window === 'undefined') return;
   try {
@@ -51,6 +52,9 @@ export async function showAppNotification(
   }
 
   if (options?.desktopAlerts === false) return;
+=======
+export async function showAppNotification(title: string, body: string) {
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   if (typeof window === 'undefined' || !('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
 

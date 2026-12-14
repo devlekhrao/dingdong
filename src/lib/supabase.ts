@@ -8,6 +8,7 @@ export const isSupabaseConfigured =
   Boolean(supabaseAnonKey) &&
   !supabaseUrl.includes('your-project');
 
+<<<<<<< HEAD
 let bridgedAccessToken: string | null = null;
 
 /**
@@ -45,13 +46,18 @@ const customFetch: typeof fetch = async (input, init) => {
   });
 };
 
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 export const supabase: SupabaseClient = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabaseAnonKey || 'placeholder-key',
   {
+<<<<<<< HEAD
     global: {
       fetch: customFetch,
     },
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
     realtime: {
       params: {
         eventsPerSecond: 10,

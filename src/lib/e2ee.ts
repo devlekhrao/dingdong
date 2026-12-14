@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // Client-side End-to-End Encryption:
 // - v2 (1:1 Direct Chats): Real ECDH (P-256) + HKDF-SHA256 -> AES-256-GCM
 //   Private keys stay strictly in browser IndexedDB; only public keys are stored in profiles.public_key.
@@ -140,6 +141,13 @@ async function deriveSharedAesKey(
 }
 
 async function deriveLegacyV1Key(chatId: string): Promise<CryptoKey> {
+=======
+// Client-side End-to-End Encryption using Web Crypto API (AES-256-GCM)
+
+const E2EE_PREFIX = 'enc:v1:';
+
+async function deriveChatKey(chatId: string): Promise<CryptoKey> {
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
@@ -159,6 +167,7 @@ async function deriveLegacyV1Key(chatId: string): Promise<CryptoKey> {
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
     false,
+<<<<<<< HEAD
     ['decrypt']
   );
 }
@@ -212,10 +221,38 @@ export async function encryptMessage(
   );
 
   return `${E2EE_V2_PREFIX}${bytesToBase64(iv)}:${bytesToBase64(new Uint8Array(cipherBuf))}`;
+=======
+    ['encrypt', 'decrypt']
+  );
+}
+
+export async function encryptMessage(
+  chatId: string,
+  plaintext: string
+): Promise<string> {
+  if (!plaintext) return plaintext;
+  try {
+    const key = await deriveChatKey(chatId);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(plaintext);
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      encoded
+    );
+
+    const ivB64 = btoa(String.fromCharCode(...iv));
+    const cipherB64 = btoa(String.fromCharCode(...new Uint8Array(cipherBuf)));
+    return `${E2EE_PREFIX}${ivB64}:${cipherB64}`;
+  } catch {
+    return plaintext;
+  }
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 }
 
 export async function decryptMessage(
   chatId: string,
+<<<<<<< HEAD
   payload: string,
   ctx?: E2eeContext
 ): Promise<string> {
@@ -264,4 +301,29 @@ export async function decryptMessage(
 
 export function isEncryptedPayload(payload: string): boolean {
   return payload.startsWith(E2EE_V2_PREFIX) || payload.startsWith(E2EE_V1_PREFIX);
+=======
+  payload: string
+): Promise<string> {
+  if (!payload || !payload.startsWith(E2EE_PREFIX)) return payload;
+  try {
+    const rest = payload.slice(E2EE_PREFIX.length);
+    const [ivB64, cipherB64] = rest.split(':');
+    if (!ivB64 || !cipherB64) return payload;
+
+    const iv = Uint8Array.from(atob(ivB64), (c) => c.charCodeAt(0));
+    const cipherBytes = Uint8Array.from(atob(cipherB64), (c) =>
+      c.charCodeAt(0)
+    );
+    const key = await deriveChatKey(chatId);
+
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      cipherBytes
+    );
+    return new TextDecoder().decode(plainBuf);
+  } catch {
+    return '🔒 Encrypted message';
+  }
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 }

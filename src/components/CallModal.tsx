@@ -2,6 +2,10 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { CallSignal, CallType, Profile } from '@/types/dingdong';
+<<<<<<< HEAD
+=======
+import { supabase } from '@/lib/supabase';
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 import {
   Mic,
   MicOff,
@@ -21,6 +25,7 @@ interface CallModalProps {
   isIncoming: boolean;
   incomingOffer?: CallSignal;
   remoteName: string;
+<<<<<<< HEAD
   onSendSignal: (
     chatId: string,
     signal: Omit<CallSignal, 'fromUserId' | 'fromUserName' | 'chatId' | 'callType'>,
@@ -28,6 +33,8 @@ interface CallModalProps {
   ) => void;
   registerSignalHandler: (handler: (sig: CallSignal) => void) => () => void;
   onCallEnded?: (reason: 'completed' | 'missed' | 'declined' | 'error') => void;
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   onClose: () => void;
 }
 
@@ -57,9 +64,12 @@ export default function CallModal({
   isIncoming,
   incomingOffer,
   remoteName,
+<<<<<<< HEAD
   onSendSignal,
   registerSignalHandler,
   onCallEnded,
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   onClose,
 }: CallModalProps) {
   const [status, setStatus] = useState<'ringing' | 'connecting' | 'connected'>(
@@ -69,24 +79,31 @@ export default function CallModal({
   const [camOn, setCamOn] = useState(callType === 'video');
   const [speakerOn, setSpeakerOn] = useState(true);
   const [screenSharing, setScreenSharing] = useState(false);
+<<<<<<< HEAD
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+<<<<<<< HEAD
   const screenStreamRef = useRef<MediaStream | null>(null);
   const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const remoteDescSetRef = useRef<boolean>(false);
   const disconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closedRef = useRef(false);
 
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   const callIdRef = useRef<string>(
     incomingOffer?.callId || crypto.randomUUID()
   );
 
   const cleanup = useCallback(() => {
+<<<<<<< HEAD
     if (disconnectTimerRef.current) {
       clearTimeout(disconnectTimerRef.current);
       disconnectTimerRef.current = null;
@@ -131,6 +148,31 @@ export default function CallModal({
     }
   }, []);
 
+=======
+    localStreamRef.current?.getTracks().forEach((t) => t.stop());
+    pcRef.current?.close();
+    pcRef.current = null;
+    localStreamRef.current = null;
+  }, []);
+
+  const sendSignal = useCallback(
+    (signal: Omit<CallSignal, 'fromUserId' | 'fromUserName' | 'chatId' | 'callType'>) => {
+      supabase.channel(`calls:${chatId}`).send({
+        type: 'broadcast',
+        event: 'signal',
+        payload: {
+          ...signal,
+          chatId,
+          callType,
+          fromUserId: currentUser.id,
+          fromUserName: currentUser.display_name,
+        },
+      });
+    },
+    [chatId, callType, currentUser.id, currentUser.display_name]
+  );
+
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   const startPeerConnection = useCallback(async () => {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: true,
@@ -165,6 +207,7 @@ export default function CallModal({
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {
+<<<<<<< HEAD
         if (disconnectTimerRef.current) {
           clearTimeout(disconnectTimerRef.current);
           disconnectTimerRef.current = null;
@@ -184,10 +227,20 @@ export default function CallModal({
         pc.connectionState === 'closed'
       ) {
         finishCall('error');
+=======
+        setStatus('connected');
+      } else if (
+        pc.connectionState === 'disconnected' ||
+        pc.connectionState === 'failed'
+      ) {
+        cleanup();
+        onClose();
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
       }
     };
 
     return pc;
+<<<<<<< HEAD
   }, [callType, finishCall, sendSignal]);
 
   // Call duration timer when connected
@@ -209,6 +262,9 @@ export default function CallModal({
     }, 35_000);
     return () => clearTimeout(timeout);
   }, [status, isIncoming, sendSignal, finishCall]);
+=======
+  }, [callType, cleanup, onClose, sendSignal]);
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 
   // Outgoing call initialization
   useEffect(() => {
@@ -227,18 +283,25 @@ export default function CallModal({
           sdp: offer,
         });
       } catch (err) {
+<<<<<<< HEAD
         if (!mounted) return;
         const msg =
           err instanceof Error
             ? err.message
             : 'Camera or microphone permission denied.';
         setErrorMsg(msg);
+=======
+        console.error('Failed to start call:', err);
+        cleanup();
+        onClose();
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
       }
     })();
 
     return () => {
       mounted = false;
     };
+<<<<<<< HEAD
   }, [isIncoming, startPeerConnection, sendSignal]);
 
   // Cleanup on unmount
@@ -263,6 +326,28 @@ export default function CallModal({
         setStatus('connected');
       } else if (sig.type === 'ice-candidate' && sig.candidate) {
         if (pcRef.current && remoteDescSetRef.current) {
+=======
+  }, [isIncoming, startPeerConnection, sendSignal, cleanup, onClose]);
+
+  // Listen for WebRTC signals
+  useEffect(() => {
+    const channel = supabase.channel(`calls:${chatId}`);
+    channel
+      .on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        const sig = payload as CallSignal;
+        if (sig.fromUserId === currentUser.id) return;
+
+        if (sig.type === 'answer' && sig.sdp && pcRef.current) {
+          await pcRef.current.setRemoteDescription(
+            new RTCSessionDescription(sig.sdp)
+          );
+          setStatus('connected');
+        } else if (
+          sig.type === 'ice-candidate' &&
+          sig.candidate &&
+          pcRef.current
+        ) {
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
           try {
             await pcRef.current.addIceCandidate(
               new RTCIceCandidate(sig.candidate)
@@ -270,6 +355,7 @@ export default function CallModal({
           } catch (e) {
             console.error('ICE error:', e);
           }
+<<<<<<< HEAD
         } else {
           pendingCandidatesRef.current.push(sig.candidate);
         }
@@ -285,6 +371,19 @@ export default function CallModal({
     flushPendingCandidates,
     finishCall,
   ]);
+=======
+        } else if (sig.type === 'hangup' || sig.type === 'reject') {
+          cleanup();
+          onClose();
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [chatId, currentUser.id, cleanup, onClose]);
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 
   const handleAccept = async () => {
     if (!incomingOffer?.sdp) return;
@@ -294,9 +393,12 @@ export default function CallModal({
       await pc.setRemoteDescription(
         new RTCSessionDescription(incomingOffer.sdp)
       );
+<<<<<<< HEAD
       remoteDescSetRef.current = true;
       await flushPendingCandidates(pc);
 
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       sendSignal({
@@ -305,11 +407,17 @@ export default function CallModal({
         sdp: answer,
       });
     } catch (err) {
+<<<<<<< HEAD
       const msg =
         err instanceof Error
           ? err.message
           : 'Could not access microphone/camera.';
       setErrorMsg(msg);
+=======
+      console.error('Accept call failed:', err);
+      cleanup();
+      onClose();
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
     }
   };
 
@@ -318,7 +426,12 @@ export default function CallModal({
       type: status === 'ringing' ? 'reject' : 'hangup',
       callId: callIdRef.current,
     });
+<<<<<<< HEAD
     finishCall(status === 'ringing' ? 'declined' : 'completed');
+=======
+    cleanup();
+    onClose();
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   };
 
   const toggleMic = () => {
@@ -342,6 +455,7 @@ export default function CallModal({
     setSpeakerOn(!speakerOn);
   };
 
+<<<<<<< HEAD
   const stopScreenShare = useCallback(async () => {
     screenStreamRef.current?.getTracks().forEach((t) => t.stop());
     screenStreamRef.current = null;
@@ -396,10 +510,38 @@ export default function CallModal({
       {/* Top Info */}
       <div className="text-center mt-4">
         <p className="text-xs uppercase tracking-widest text-zinc-400 font-semibold">
+=======
+  const toggleScreenShare = async () => {
+    if (!pcRef.current) return;
+    if (!screenSharing) {
+      try {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+        });
+        const screenTrack = screenStream.getVideoTracks()[0];
+        const sender = pcRef.current
+          .getSenders()
+          .find((s) => s.track?.kind === 'video');
+        if (sender) await sender.replaceTrack(screenTrack);
+        screenTrack.onended = () => setScreenSharing(false);
+        setScreenSharing(true);
+      } catch (e) {
+        console.error('Screen share cancelled:', e);
+      }
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-between p-6 text-white">
+      {/* Top Info */}
+      <div className="text-center mt-4">
+        <p className="text-xs uppercase tracking-widest text-white font-semibold">
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
           {callType === 'video' ? 'Dingdong Video Call' : 'Dingdong Audio Call'}
         </p>
         <h2 className="text-2xl font-bold mt-1">{remoteName}</h2>
         <p className="text-sm text-slate-400 mt-1">
+<<<<<<< HEAD
           {errorMsg
             ? errorMsg
             : status === 'ringing'
@@ -407,6 +549,13 @@ export default function CallModal({
             : status === 'connecting'
             ? 'Ringing / Connecting...'
             : formattedDuration}
+=======
+          {status === 'ringing'
+            ? 'Incoming call...'
+            : status === 'connecting'
+            ? 'Connecting...'
+            : 'Connected'}
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
         </p>
       </div>
 
@@ -421,7 +570,11 @@ export default function CallModal({
           }`}
         />
         {callType === 'audio' && (
+<<<<<<< HEAD
           <div className="w-28 h-28 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-4xl font-bold text-white">
+=======
+          <div className="w-28 h-28 rounded-full bg-white text-black/20 border border-zinc-700 flex items-center justify-center text-4xl font-bold text-white">
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
             {remoteName.charAt(0).toUpperCase()}
           </div>
         )}
@@ -439,7 +592,11 @@ export default function CallModal({
       </div>
 
       {/* Controls */}
+<<<<<<< HEAD
       {status === 'ringing' && !errorMsg ? (
+=======
+      {status === 'ringing' ? (
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
         <div className="flex items-center gap-6 mb-4">
           <button
             onClick={handleDeclineOrHangup}
@@ -502,9 +659,15 @@ export default function CallModal({
                 className={`p-3.5 rounded-full transition cursor-pointer ${
                   screenSharing
                     ? 'bg-white text-black'
+<<<<<<< HEAD
                     : 'bg-zinc-800 hover:bg-zinc-700'
                 }`}
                 title={screenSharing ? 'Stop Sharing' : 'Share Screen'}
+=======
+                    : 'bg-slate-800 hover:bg-slate-700'
+                }`}
+                title="Share Screen"
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
               >
                 <MonitorUp className="w-5 h-5" />
               </button>

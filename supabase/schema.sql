@@ -1,7 +1,14 @@
+<<<<<<< HEAD
 -- Dingdong Supabase Schema (100% Free Tier Compatible, Hardened RLS)
 -- Run this in your Supabase Dashboard -> SQL Editor
 
 -- 1. Profiles table (supports Supabase Auth UUIDs and Firebase Phone UIDs via JWT bridge)
+=======
+-- Dingdong Supabase Schema (100% Free Tier Compatible)
+-- Run this in your Supabase Dashboard -> SQL Editor
+
+-- 1. Profiles table (supports both Google OAuth UUIDs and Firebase Phone UIDs)
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 CREATE TABLE IF NOT EXISTS public.profiles (
   id TEXT PRIMARY KEY,
   display_name TEXT NOT NULL DEFAULT 'Dingdong User',
@@ -9,6 +16,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   phone TEXT,
   avatar_url TEXT,
   status_text TEXT NOT NULL DEFAULT 'Hey there! I am using Dingdong.',
+<<<<<<< HEAD
   public_key TEXT,
   user_settings JSONB NOT NULL DEFAULT '{
     "show_online": true,
@@ -19,6 +27,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     "theme": "dark",
     "e2ee_enabled": true
   }'::jsonb,
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   is_online BOOLEAN NOT NULL DEFAULT false,
   last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -28,11 +38,17 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 CREATE TABLE IF NOT EXISTS public.chats (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   type TEXT NOT NULL CHECK (type IN ('direct', 'group')),
+<<<<<<< HEAD
   direct_key TEXT UNIQUE,
   name TEXT,
   avatar_url TEXT,
   description TEXT,
   pinned_message_id UUID,
+=======
+  name TEXT,
+  avatar_url TEXT,
+  description TEXT,
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   created_by TEXT NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -43,8 +59,11 @@ CREATE TABLE IF NOT EXISTS public.chat_members (
   chat_id UUID NOT NULL REFERENCES public.chats(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member')),
+<<<<<<< HEAD
   last_read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   hidden_at TIMESTAMPTZ,
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (chat_id, user_id)
 );
@@ -55,6 +74,7 @@ CREATE TABLE IF NOT EXISTS public.messages (
   chat_id UUID NOT NULL REFERENCES public.chats(id) ON DELETE CASCADE,
   sender_id TEXT NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   content TEXT NOT NULL DEFAULT '',
+<<<<<<< HEAD
   message_type TEXT NOT NULL DEFAULT 'text' CHECK (message_type IN ('text', 'image', 'video', 'audio', 'file', 'system')),
   media_url TEXT,
   reply_to_id UUID REFERENCES public.messages(id) ON DELETE SET NULL,
@@ -81,16 +101,28 @@ CREATE TABLE IF NOT EXISTS public.message_reactions (
 );
 
 -- 6. Group Invites table (shareable invite links with optional expiry)
+=======
+  message_type TEXT NOT NULL DEFAULT 'text' CHECK (message_type IN ('text', 'image', 'file', 'system')),
+  media_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Group Invites table (shareable invite links)
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 CREATE TABLE IF NOT EXISTS public.group_invites (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   chat_id UUID NOT NULL REFERENCES public.chats(id) ON DELETE CASCADE,
   token TEXT NOT NULL UNIQUE,
   created_by TEXT NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+<<<<<<< HEAD
   expires_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '7 days'),
+=======
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Indexes for fast queries
+<<<<<<< HEAD
 CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON public.messages(chat_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messages_thread_parent ON public.messages(thread_parent_id) WHERE thread_parent_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_chat_members_user ON public.chat_members(user_id);
@@ -100,6 +132,14 @@ CREATE INDEX IF NOT EXISTS idx_profiles_phone ON public.profiles(phone);
 -- Enable Realtime on tables
 ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.message_reactions;
+=======
+CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON public.messages(chat_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_chat_members_user ON public.chat_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_group_invites_token ON public.group_invites(token);
+
+-- Enable Realtime on tables
+ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 ALTER PUBLICATION supabase_realtime ADD TABLE public.chats;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.chat_members;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.profiles;
@@ -109,6 +149,7 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('dingdong-media', 'dingdong-media', true)
 ON CONFLICT (id) DO NOTHING;
 
+<<<<<<< HEAD
 -- Helper functions for RLS (SECURITY DEFINER avoids infinite recursion on chat_members)
 CREATE OR REPLACE FUNCTION public.is_chat_member(cid UUID)
 RETURNS BOOLEAN
@@ -173,10 +214,14 @@ DROP POLICY IF EXISTS "Allow uploads to dingdong-media" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated upload dingdong-media" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated delete own dingdong-media" ON storage.objects;
 
+=======
+-- Storage policies (allow public read & authenticated/anon upload for hybrid auth)
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 CREATE POLICY "Public read dingdong-media"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'dingdong-media');
 
+<<<<<<< HEAD
 CREATE POLICY "Authenticated upload dingdong-media"
   ON storage.objects FOR INSERT
   TO authenticated
@@ -188,10 +233,18 @@ CREATE POLICY "Authenticated delete own dingdong-media"
   USING (bucket_id = 'dingdong-media' AND owner_id = (auth.uid())::text);
 
 -- Enable RLS
+=======
+CREATE POLICY "Allow uploads to dingdong-media"
+  ON storage.objects FOR INSERT
+  WITH CHECK (bucket_id = 'dingdong-media');
+
+-- Enable RLS (with hybrid-auth compatible policies; tighten with custom JWTs for production)
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chats ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chat_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+<<<<<<< HEAD
 ALTER TABLE public.message_reactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_invites ENABLE ROW LEVEL SECURITY;
 
@@ -274,3 +327,17 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 GRANT EXECUTE ON FUNCTION public.join_group_by_invite(TEXT) TO authenticated;
+=======
+ALTER TABLE public.group_invites ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow all on profiles" ON public.profiles FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on chats" ON public.chats FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on chat_members" ON public.chat_members FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on messages" ON public.messages FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on group_invites" ON public.group_invites FOR ALL USING (true) WITH CHECK (true);
+
+-- Grant table permissions to anon and authenticated roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+>>>>>>> 61b2972b448ac5a9c065bd4be3a30a90d050db59
