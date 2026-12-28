@@ -1,0 +1,30 @@
+dingdong.in {
+  reverse_proxy web:5173
+}
+
+api.dingdong.in {
+  reverse_proxy api:3000
+}
+
+livekit.dingdong.in {
+  reverse_proxy livekit:7880
+}
+
+help.dingdong.in {
+  handle /api/* {
+    uri strip_prefix /api
+    reverse_proxy help-api:4000
+  }
+  handle {
+    reverse_proxy help-web:5174
+  }
+}
+
+review.internalbuildingit.com {
+  reverse_proxy srt-web:5175
+}
+
+wiki.internalbuildingit.in {
+  root * /srv/wiki
+  file_server browse
+}

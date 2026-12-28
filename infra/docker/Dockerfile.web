@@ -1,0 +1,15 @@
+FROM node:22-alpine AS builder
+ARG APP_DIR
+ARG VITE_API_BASE_URL=https://api.dingdong.in
+ARG VITE_HELP_API_URL=https://help.dingdong.in/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ENV VITE_HELP_API_URL=${VITE_HELP_API_URL}
+WORKDIR /app
+COPY ${APP_DIR}/package*.json ./
+RUN npm ci
+COPY ${APP_DIR}/ .
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 80

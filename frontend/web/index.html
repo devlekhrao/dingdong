@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dingdong</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      a:hover { text-decoration: underline !important; }
+      button { transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease; }
+      button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+      button:active:not(:disabled) { transform: scale(0.98); }
+      input, select, textarea { transition: border-color 0.15s ease, background-color 0.15s ease; }
+      input:hover, select:hover, textarea:hover,
+      input:focus, select:focus, textarea:focus { border-color: #8A8D91 !important; }
+    </style>
+  </head>
+  <body style="margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #111b21; color: #e9edef;">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
